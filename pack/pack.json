@@ -1,0 +1,996 @@
+{
+ "formatVersion": 1,
+ "minecraft": "1.20.1",
+ "forge": {
+  "version": "47.4.32",
+  "installerSha1": "f0cc7ca229a7df939e17357ebf8078401879bd29"
+ },
+ "server": {
+  "name": "Astralite",
+  "address": ""
+ },
+ "variants": [
+  {
+   "id": "detaillee",
+   "name": "Détaillée",
+   "description": "Shaders, textures Faithful 64x, vent, feuilles et sons d'ambiance.",
+   "requirement": "Pour les PC avec une bonne carte graphique",
+   "ramGb": 8
+  },
+  {
+   "id": "soft",
+   "name": "Soft",
+   "description": "Le même contenu de jeu, sans les effets visuels et sonores.",
+   "requirement": "Pour les PC plus modestes",
+   "ramGb": 5
+  }
+ ],
+ "files": [
+  {
+   "path": "mods/AmbientSounds_FORGE_v6.4.1_mc1.20.1.jar",
+   "url": "https://edge.forgecdn.net/files/10453/169/AmbientSounds_FORGE_v6.4.1_mc1.20.1.jar",
+   "sha1": "d58407d37a7079529c0b1185ea973bb0c9761dbd",
+   "size": 54517503,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/Artifarts.jar",
+   "url": "https://edge.forgecdn.net/files/8245/760/Artifarts.jar",
+   "sha1": "76e958453782772bbb4ec21c2251ac3260a063fe",
+   "size": 132014,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/CreativeCore_FORGE_v2.12.44_mc1.20.1.jar",
+   "url": "https://edge.forgecdn.net/files/10405/793/CreativeCore_FORGE_v2.12.44_mc1.20.1.jar",
+   "sha1": "a8f6599957530576aa1d36a259fa44bfec5ad932",
+   "size": 1145058,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/DungeonsArise-1.20.x-2.1.58-release.jar",
+   "url": "https://edge.forgecdn.net/files/4983/862/DungeonsArise-1.20.x-2.1.58-release.jar",
+   "sha1": "30b4520e4fab40a6bb6153a2c72e34bcb721f0a5",
+   "size": 8762342,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/FarmersDelight-1.20.1-1.3.4.jar",
+   "url": "https://edge.forgecdn.net/files/8765/179/FarmersDelight-1.20.1-1.3.4.jar",
+   "sha1": "26f615fd35f652021f5b0f1cba68afa7d578fe15",
+   "size": 3311051,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/HammerLib-1.20.1-20.1.50.jar",
+   "url": "https://edge.forgecdn.net/files/6337/292/HammerLib-1.20.1-20.1.50.jar",
+   "sha1": "8cd108a78702b271ed62559286f7d7d4b3980e03",
+   "size": 2445389,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/ImprovableSkills-1.20.1-20.1.13.jar",
+   "url": "https://edge.forgecdn.net/files/6098/181/ImprovableSkills-1.20.1-20.1.13.jar",
+   "sha1": "5354698d331524e62b235d747d4e0283cd027eb1",
+   "size": 1181094,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/LivingWind-Forge-1.20.1-v1.5.1.jar",
+   "url": "https://edge.forgecdn.net/files/10325/250/LivingWind-Forge-1.20.1-v1.5.1.jar",
+   "sha1": "a8ff5912ab2a1cbf2834efab0b8ba1270a82f4d7",
+   "size": 20878427,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/MoogsEndStructures-universal-1.20-2.2.0.jar",
+   "url": "https://edge.forgecdn.net/files/10063/432/MoogsEndStructures-universal-1.20-2.2.0.jar",
+   "sha1": "f34f71768bf7fa8ab48904f1d7710d643e73e635",
+   "size": 2326634,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/MoogsNetherStructures-universal-1.20-3.2.0.jar",
+   "url": "https://edge.forgecdn.net/files/10213/775/MoogsNetherStructures-universal-1.20-3.2.0.jar",
+   "sha1": "44a8fb31fd1d04f6ce095e7cab89bee78d60017f",
+   "size": 4266191,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/MoogsSoaringStructures-universal-1.20-2.3.0.jar",
+   "url": "https://edge.forgecdn.net/files/10063/10/MoogsSoaringStructures-universal-1.20-2.3.0.jar",
+   "sha1": "d4aed721e3eee454e196f38a71a3c5f8cac30718",
+   "size": 8202433,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/MoogsStructureLib-forge-1.20-4.1.2.jar",
+   "url": "https://edge.forgecdn.net/files/10471/57/MoogsStructureLib-forge-1.20-4.1.2.jar",
+   "sha1": "89b1739e1d4f9d4f9a9857675aef93fe2e251d70",
+   "size": 1189990,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/Quark-4.0-462.jar",
+   "url": "https://edge.forgecdn.net/files/6427/817/Quark-4.0-462.jar",
+   "sha1": "9b0fb82995622a0070c00827c698c43b49d9d14b",
+   "size": 14935230,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/StreamsReflowing-1.20.1-forge-2.17.5.jar",
+   "url": "https://edge.forgecdn.net/files/9639/262/StreamsReflowing-1.20.1-forge-2.17.5.jar",
+   "sha1": "ef17f2e65210a99a929bf80d3faeafbc3edf5fab",
+   "size": 3707831,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/THT-Forge-1.20.1-6.2.11.3.jar",
+   "url": "https://edge.forgecdn.net/files/5779/652/THT-Forge-1.20.1-6.2.11.3.jar",
+   "sha1": "3a5e9b70de72a3fd1c51323366a84813d77314ea",
+   "size": 6093612,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/TaxTreeGiant+M.1.20.1+ForM.2.2.0.jar",
+   "url": "https://edge.forgecdn.net/files/7160/877/TaxTreeGiant%2bM.1.20.1%2bForM.2.2.0.jar",
+   "sha1": "c91ba8d977503eae952e19a10cce6b06067918b0",
+   "size": 690602,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/WWOO-FABRIC+FORGE+QUILT-2.0.0.jar",
+   "url": "https://edge.forgecdn.net/files/4793/728/WWOO-FABRIC%2bFORGE%2bQUILT-2.0.0.jar",
+   "sha1": "a1241d62fbf021013a8bd54d838245a044facfaf",
+   "size": 2172855,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/WunderLib-20.0.2.jar",
+   "url": "https://edge.forgecdn.net/files/10241/548/WunderLib-20.0.2.jar",
+   "sha1": "cb5f541dd6a0cf2f46449ec8e372daf65229ff28",
+   "size": 225570,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/YungsApi-1.20-Forge-4.0.6.jar",
+   "url": "https://edge.forgecdn.net/files/5769/971/YungsApi-1.20-Forge-4.0.6.jar",
+   "sha1": "af584b690f5646c6032002b58abc4591beed3833",
+   "size": 370524,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/YungsBetterDungeons-1.20-Forge-4.0.4.jar",
+   "url": "https://edge.forgecdn.net/files/5271/360/YungsBetterDungeons-1.20-Forge-4.0.4.jar",
+   "sha1": "67a9e1c2ff126ab54cea8e0709d178915243039e",
+   "size": 792381,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/Zeta-1.0-31.jar",
+   "url": "https://edge.forgecdn.net/files/7335/229/Zeta-1.0-31.jar",
+   "sha1": "8c4a8ef0444b53ff408d5b89126285031081d92f",
+   "size": 1006518,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/anvilcore-10.1 Release-forge-1.20.1.jar",
+   "url": "https://edge.forgecdn.net/files/7771/412/anvilcore-10.1%20Release-forge-1.20.1.jar",
+   "sha1": "77b1896694b184ba444a0b4aa19c72cd75f05fc4",
+   "size": 704289,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/architectury-9.2.14-forge.jar",
+   "url": "https://edge.forgecdn.net/files/5137/938/architectury-9.2.14-forge.jar",
+   "sha1": "a52918a500ff421180a1cbd1a0cabee712134ec4",
+   "size": 580602,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/artifacts-forge-9.5.20.jar",
+   "url": "https://edge.forgecdn.net/files/9773/756/artifacts-forge-9.5.20.jar",
+   "sha1": "b4c61542d49b300b76141a3645dbc472aaa092a2",
+   "size": 850972,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/astralite-1.20.1-2.1.0.jar",
+   "src": "files/commun/mods/astralite-1.20.1-2.1.0.jar",
+   "sha1": "5e180b2b8d5c684cd6f94ed000604bc60477deb3",
+   "size": 658165,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/bclib-20.0.24.jar",
+   "url": "https://edge.forgecdn.net/files/10612/882/bclib-20.0.24.jar",
+   "sha1": "d89e0c10ebc2e86ed786d07f5d5d922ea4e0cc81",
+   "size": 2271306,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/better-end-20.0.20.jar",
+   "url": "https://edge.forgecdn.net/files/10612/908/better-end-20.0.20.jar",
+   "sha1": "7077e435ceb672e6ce41e462926d0c1789efc3ad",
+   "size": 97707275,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/better-nether-20.0.18.jar",
+   "url": "https://edge.forgecdn.net/files/10612/913/better-nether-20.0.18.jar",
+   "sha1": "71861534275b7dfd105758cf1b2b4d125cd574b5",
+   "size": 26649189,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/cloth-config-11.1.165-forge.jar",
+   "url": "https://edge.forgecdn.net/files/10271/108/cloth-config-11.1.165-forge.jar",
+   "sha1": "9649282f21d2c8c5a9b7be819b42a68f16fb4194",
+   "size": 1182234,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/create-1.20.1-6.0.8.jar",
+   "url": "https://edge.forgecdn.net/files/7178/761/create-1.20.1-6.0.8.jar",
+   "sha1": "b13d912b9247a38d66d11598c121442585a1c1e9",
+   "size": 19170905,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/cristellib-1.1.6-forge.jar",
+   "url": "https://edge.forgecdn.net/files/5869/180/cristellib-1.1.6-forge.jar",
+   "sha1": "524ecf0f93f28be2f5db21d87dd81bdbc1a450e1",
+   "size": 431318,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/curios-forge-5.14.1+1.20.1.jar",
+   "url": "https://edge.forgecdn.net/files/6418/456/curios-forge-5.14.1%2b1.20.1.jar",
+   "sha1": "452175b95ad3db6ff58bb8968f6bf7a9d1e0f480",
+   "size": 398066,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/diegesis-forge-1.20.1-1.0.0-beta.28.jar",
+   "url": "https://edge.forgecdn.net/files/10421/989/diegesis-forge-1.20.1-1.0.0-beta.28.jar",
+   "sha1": "801a914a4317feb701e25588c4954fdf6b744da3",
+   "size": 2098140,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/echoes_of_the_end__structures Forge Fabric 1.20.1 -12.00.13.jar",
+   "url": "https://edge.forgecdn.net/files/8083/837/echoes_of_the_end__structures%20Forge%20Fabric%201.20.1%20-12.00.13.jar",
+   "sha1": "0fdd5f50be8006f214be445e8f320078431fff43",
+   "size": 269171,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/embeddium-0.3.31+mc1.20.1.jar",
+   "url": "https://edge.forgecdn.net/files/5681/725/embeddium-0.3.31%2bmc1.20.1.jar",
+   "sha1": "bb2fa8f3e493af16af9160d049f96c614a1faf2f",
+   "size": 1320675,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/expanded_ecosphere-3.2.4-forge.jar",
+   "url": "https://edge.forgecdn.net/files/5004/493/expanded_ecosphere-3.2.4-forge.jar",
+   "sha1": "fd8bd4927b3e69a429790b7b2f887110fde93e96",
+   "size": 1963042,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/geckolib-forge-1.20.1-4.8.6.jar",
+   "url": "https://edge.forgecdn.net/files/9842/853/geckolib-forge-1.20.1-4.8.6.jar",
+   "sha1": "ca68c29d37e658d25e4281194b2b94d980268d89",
+   "size": 1045192,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/handson_delight-forge-1.20.1-1.9.1.jar",
+   "url": "https://edge.forgecdn.net/files/10422/266/handson_delight-forge-1.20.1-1.9.1.jar",
+   "sha1": "3035032945be6abf8094d54a34c8cbd6dca90bd6",
+   "size": 1751663,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/hollowmarch-1.4.0-mc1.20.1-forge.jar",
+   "url": "https://edge.forgecdn.net/files/10534/497/hollowmarch-1.4.0-mc1.20.1-forge.jar",
+   "sha1": "c46d59fdc83c7364bdd8484cbe5dcbd55e0b85c8",
+   "size": 3490829,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/idas_forge-1.13.0+1.20.1.jar",
+   "url": "https://edge.forgecdn.net/files/7787/515/idas_forge-1.13.0%2b1.20.1.jar",
+   "sha1": "84386b55c1729e8fb62f91211d046fb6d7ef23d2",
+   "size": 14420114,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/integrated_api-forge-1.20.1-1.10.1.jar",
+   "url": "https://edge.forgecdn.net/files/10047/676/integrated_api-forge-1.20.1-1.10.1.jar",
+   "sha1": "750c4070433f8f25923e88b940f8334c94749896",
+   "size": 733774,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/integrated_stronghold-1.1.2+1.20.1-forge.jar",
+   "url": "https://edge.forgecdn.net/files/6095/52/integrated_stronghold-1.1.2%2b1.20.1-forge.jar",
+   "sha1": "4b6f25ef22bb14007493f378baf29f89b490ea34",
+   "size": 5254827,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/journeymap-forge-1.20.1-6.0.9.jar",
+   "url": "https://edge.forgecdn.net/files/10140/829/journeymap-forge-1.20.1-6.0.9.jar",
+   "sha1": "8737fdd0c2c2b569c55593fa8480c29e2ef947f9",
+   "size": 4374406,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/kj-foliage-forge-1.20.1-2.0.0.jar",
+   "url": "https://edge.forgecdn.net/files/9986/602/kj-foliage-forge-1.20.1-2.0.0.jar",
+   "sha1": "c4392198b34853532bb60083676808a69fcc927a",
+   "size": 1998519,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/lootr-forge-1.20-0.7.36.95.jar",
+   "url": "https://edge.forgecdn.net/files/10492/581/lootr-forge-1.20-0.7.36.95.jar",
+   "sha1": "027865c6f6dd203dcdf60db92fda9668f6be08e7",
+   "size": 466912,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/moonlight-1.20-2.16.41-forge.jar",
+   "url": "https://edge.forgecdn.net/files/10608/809/moonlight-1.20-2.16.41-forge.jar",
+   "sha1": "20d25f57785273b9aaf8f63b6b84b650a8ae0ffc",
+   "size": 1426999,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/oculus-mc1.20.1-1.8.0.jar",
+   "url": "https://edge.forgecdn.net/files/6020/952/oculus-mc1.20.1-1.8.0.jar",
+   "sha1": "984f774e71790deaec674c7587bd24e0711871b2",
+   "size": 2851119,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/redpanda-forge-1.20.1-1.0.4.jar",
+   "url": "https://edge.forgecdn.net/files/4589/858/redpanda-forge-1.20.1-1.0.4.jar",
+   "sha1": "2279454c92a24ab76f9003428b16e1b2af6c1110",
+   "size": 171417,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/rustling_leaves-forge-1.20.1-2.9.3.jar",
+   "url": "https://edge.forgecdn.net/files/10270/399/rustling_leaves-forge-1.20.1-2.9.3.jar",
+   "sha1": "c47cdf48ba5087ff423f433383e88628e418ed01",
+   "size": 703803,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/sound-physics-remastered-forge-1.20.1-1.5.1.jar",
+   "url": "https://edge.forgecdn.net/files/7032/235/sound-physics-remastered-forge-1.20.1-1.5.1.jar",
+   "sha1": "aef2c02392624f0a12475ada809366b12ac9ec52",
+   "size": 206984,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/spatial-gui-1.13.2-1.20.1-forge.jar",
+   "url": "https://edge.forgecdn.net/files/10022/46/spatial-gui-1.13.2-1.20.1-forge.jar",
+   "sha1": "837e4b1bcdea56a1966ad71e5d6968be60522d2f",
+   "size": 489265,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/supplementaries-1.20-3.1.45-forge.jar",
+   "url": "https://edge.forgecdn.net/files/9635/391/supplementaries-1.20-3.1.45-forge.jar",
+   "sha1": "cca362c149570e3926aac82be199d66aaf94928a",
+   "size": 13687393,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/vanilla_timber-2.3.11-1.20.1-forge.jar",
+   "url": "https://edge.forgecdn.net/files/9946/524/vanilla_timber-2.3.11-1.20.1-forge.jar",
+   "sha1": "8959f73fd08334a35cc51618a96a5921a6a571a1",
+   "size": 1264445,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/veinminer-2.3.22-1.20.1-forge.jar",
+   "url": "https://edge.forgecdn.net/files/10299/111/veinminer-2.3.22-1.20.1-forge.jar",
+   "sha1": "c8e84687995818735fba6b72597d05a00b8d507c",
+   "size": 980914,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/voicechat-forge-1.20.1-2.6.22.jar",
+   "url": "https://edge.forgecdn.net/files/8601/186/voicechat-forge-1.20.1-2.6.22.jar",
+   "sha1": "cc94c3eecc325ea3066ee3cd8bf57142d1b11762",
+   "size": 4923439,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/weatherglass-0.6.2-1.20.1-forge.jar",
+   "url": "https://edge.forgecdn.net/files/9613/287/weatherglass-0.6.2-1.20.1-forge.jar",
+   "sha1": "c0190b0fc144b53caedbad185caa5be43aacbc70",
+   "size": 648363,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar",
+   "url": "https://edge.forgecdn.net/files/6336/646/yet_another_config_lib_v3-3.6.6%2b1.20.1-forge.jar",
+   "sha1": "644731e321c53a35a0b3177a3cc6347fe38002f4",
+   "size": 1105891,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/zoomify-2.1.0+mc1.20.1-forge-all.jar",
+   "url": "https://edge.forgecdn.net/files/8980/460/zoomify-2.1.0%2bmc1.20.1-forge-all.jar",
+   "sha1": "27cd1cff9ec7c8f34ec087c5721c40ad2ad4c8cb",
+   "size": 1882743,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
+  },
+  {
+   "path": "resourcepacks/Better-Leaves-9.6.zip",
+   "url": "https://edge.forgecdn.net/files/8882/877/Better-Leaves-9.6.zip",
+   "sha1": "fa3a961b82a9f15a4e80b1f7f021bc121649f073",
+   "size": 1977146,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "resourcepacks/Faithful 64x - Beta 9.zip",
+   "url": "https://edge.forgecdn.net/files/4626/83/Faithful%2064x%20-%20Beta%209.zip",
+   "sha1": "6dd076b2a74b7b9a0141339be48ef9c72c559516",
+   "size": 9608212,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "shaderpacks/Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip",
+   "url": "https://edge.forgecdn.net/files/7251/787/Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip",
+   "sha1": "ded6c8a98305f8aff90ef781e7585b33b8452cfd",
+   "size": 1791406,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "shaderpacks/Sildur's Vibrant Shaders v1.51 Extreme-VL.zip",
+   "url": "https://edge.forgecdn.net/files/4688/989/Sildur%27s%20Vibrant%20Shaders%20v1.51%20Extreme-VL.zip",
+   "sha1": "871e4a5b6aa77f8d6693b63c070f81b8bba62b01",
+   "size": 142239,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "shaderpacks/Solas-Shader-V3.10.zip",
+   "url": "https://edge.forgecdn.net/files/10473/712/Solas-Shader-V3.10.zip",
+   "sha1": "534929871c21c286619e15e3eecc5b6a8ebcd8ce",
+   "size": 1274622,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "shaderpacks/photon_v1.4.zip",
+   "url": "https://edge.forgecdn.net/files/9255/112/photon_v1.4.zip",
+   "sha1": "96c7730f5891a42e39bbf1f0f5a98fa99628a7fe",
+   "size": 3857333,
+   "policy": "sync",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "config/quark-common.toml",
+   "src": "files/commun/config/quark-common.toml",
+   "sha1": "b118499796befabba7d1c0e0d9a1d4461cd04ee9",
+   "size": 82276,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/supplementaries-common.toml",
+   "src": "files/commun/config/supplementaries-common.toml",
+   "sha1": "9bf4e043e3e525a748b4736cb01be3339e98fedd",
+   "size": 24952,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/moonlight-common.toml",
+   "src": "files/commun/config/moonlight-common.toml",
+   "sha1": "ad306d35d661dfff2a752674eb4b8e05f05f1c8e",
+   "size": 1023,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/create-common.toml",
+   "src": "files/commun/config/create-common.toml",
+   "sha1": "41cda6916fe6ee82d14411d094f884862ef2b3de",
+   "size": 157,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/farmersdelight-common.toml",
+   "src": "files/commun/config/farmersdelight-common.toml",
+   "sha1": "5f3a0af48b61c6b2935284df7282d6a32fad7414",
+   "size": 3930,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/lootr-common.toml",
+   "src": "files/commun/config/lootr-common.toml",
+   "sha1": "319db60e75cfabc3d76bcfadd15bd897f3c5532a",
+   "size": 6610,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/curios-common.toml",
+   "src": "files/commun/config/curios-common.toml",
+   "sha1": "71b3af0db517d1651174a40732633899cbabc927",
+   "size": 161,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/zeta-common.toml",
+   "src": "files/commun/config/zeta-common.toml",
+   "sha1": "b9ac591d24d1aa8749b068972c528de92193a5ce",
+   "size": 1912,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/streamsreflowing.properties",
+   "src": "files/commun/config/streamsreflowing.properties",
+   "sha1": "f483b596780de87e3ea929240e37b2a5dd98e13e",
+   "size": 14929,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/integrated_api.properties",
+   "src": "files/commun/config/integrated_api.properties",
+   "sha1": "f54fc7752daa865cfff84da283596a74a702dbf0",
+   "size": 190,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/idas.toml",
+   "src": "files/commun/config/idas.toml",
+   "sha1": "74ea650cc3d79378c26955b316183aaca34d2ec7",
+   "size": 703,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/betterdungeons-forge-1_20.toml",
+   "src": "files/commun/config/betterdungeons-forge-1_20.toml",
+   "sha1": "84c0684cbd0745015f8a3e743d49e7b153ef555f",
+   "size": 3486,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/moogs_structures.json",
+   "src": "files/commun/config/moogs_structures.json",
+   "sha1": "b2b76c5c9b5e0733b2ca5ebcc46582b715808c88",
+   "size": 526,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/timber.json",
+   "src": "files/commun/config/timber.json",
+   "sha1": "5b40fcd96c8fd80a6afa95d7f41242ac6f357da8",
+   "size": 2888,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "config/veinminer.json",
+   "src": "files/commun/config/veinminer.json",
+   "sha1": "e89662518dcc4ad3890b891d41acdc156f8b2dc4",
+   "size": 1154,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "options.txt",
+   "src": "files/detaillee/options.txt",
+   "sha1": "5e50b343c3da3891e017c7d4ede44578f75dc14e",
+   "size": 178,
+   "policy": "once",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "config/oculus.properties",
+   "src": "files/detaillee/config/oculus.properties",
+   "sha1": "ffc50a24372afa699ee40f84a137b454f74888eb",
+   "size": 100,
+   "policy": "once",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "options.txt",
+   "src": "files/soft/options.txt",
+   "sha1": "7f07984deb79241f694b0987e4c1913586388228",
+   "size": 100,
+   "policy": "once",
+   "variants": [
+    "soft"
+   ],
+   "server": false
+  }
+ ]
+}

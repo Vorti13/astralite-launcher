@@ -1,0 +1,23 @@
+{
+  "name": "astralite-launcher",
+  "productName": "Astralite",
+  "version": "0.1.0",
+  "description": "Launcher du serveur Astralite",
+  "author": "Astralite",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "pack": "node tools/build-pack.js",
+    "server": "node tools/build-server.js",
+    "dist": "electron-builder --win --config electron-builder.config.js --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

@@ -1,0 +1,6 @@
+version:3465
+lang:fr_fr
+renderDistance:12
+simulationDistance:8
+maxFps:260
+resourcePacks:["vanilla","mod_resources","file/Better-Leaves-9.6.zip","file/Faithful 64x - Beta 9.zip"]

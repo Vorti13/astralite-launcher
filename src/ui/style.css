@@ -1,0 +1,118 @@
+/* Couleurs relevées dans les textures du mod Astralite : bloc d'astralite, cristal et pierre astrale. */
+:root {
+  --nuit: #14112b;
+  --socle: #1e1942;
+  --bord: #3b2f86;
+  --astralite: #7a5fe6;
+  --reflet: #a999ff;
+  --cristal: #7af0ff;
+  --neige: #f3f5ff;
+  --brume: #b9b6dc;
+  --pixel: 4px;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--nuit);
+  color: var(--neige);
+  font: 15px/1.5 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  user-select: none;
+  overflow: hidden;
+}
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--cristal); outline-offset: 3px; }
+h1, h2, .play, .variant strong { font-family: 'Segoe UI Variable Display', 'Segoe UI', sans-serif; }
+
+header {
+  -webkit-app-region: drag;
+  height: 40px;
+  padding: 0 150px 0 32px;
+  display: flex;
+  align-items: center;
+  background: var(--nuit);
+}
+header button { -webkit-app-region: no-drag; }
+.account span:empty { display: none; }
+.account { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+
+.quiet { background: var(--socle); padding: 4px 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--bord); }
+.quiet:hover { background: var(--bord); }
+.link { background: none; padding: 0; color: var(--reflet); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.link:hover { color: var(--neige); }
+
+main { background: url(fond.jpg) center / cover; padding: 28px 32px; min-height: 0; display: flex; }
+.hero { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-height: 0; width: 100%; }
+.brand { display: flex; align-items: center; gap: 18px; }
+.brand img { image-rendering: pixelated; }
+h1 { font-size: 60px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: var(--nuit); }
+.server { background: var(--nuit); padding: 5px 12px; border-radius: 3px; display: flex; align-items: center; gap: 9px; font-size: 14px; }
+.server::before { content: ''; width: 8px; height: 8px; background: var(--brume); }
+.server.online::before { background: #5fe39a; }
+.server.offline::before { background: #ff7d7d; }
+
+.news { margin-top: auto; width: min(460px, 100%); max-height: 210px; overflow-y: auto; background: var(--nuit); padding: 16px 18px; border-radius: 3px; }
+.news h2 { font-size: 16px; margin-bottom: 8px; }
+.news article + article { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bord); }
+.news h3 { font-size: 15px; font-weight: 600; }
+.news time { color: var(--brume); font-size: 13px; }
+.news p { color: var(--brume); font-size: 14px; }
+
+footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px 230px;
+  gap: 28px;
+  align-items: center;
+  padding: 20px 32px 24px;
+  background: var(--nuit);
+}
+
+fieldset { border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; font-size: 14px; color: var(--brume); }
+.variant { display: flex; gap: 12px; padding: 12px; background: var(--socle); cursor: pointer; box-shadow: inset 0 0 0 1px var(--bord); border-radius: 3px; }
+.variant:hover { background: #292255; }
+.variant img { image-rendering: pixelated; width: 32px; height: 32px; flex: none; }
+.variant input { position: absolute; opacity: 0; }
+.variant strong { display: block; font-size: 17px; line-height: 1.2; }
+.variant span { display: block; font-size: 13px; line-height: 1.4; color: var(--brume); margin-top: 3px; }
+.variant:has(:checked) { background: #35298a; box-shadow: inset 0 0 0 2px var(--cristal); }
+.variant:has(:checked) span { color: #dcd8ff; }
+.variant:has(:focus-visible) { outline: 3px solid var(--cristal); outline-offset: 3px; }
+
+.ram label { display: flex; justify-content: space-between; font-size: 14px; }
+.ram output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ram input { width: 100%; accent-color: var(--astralite); margin: 8px 0 4px; }
+.ram p { font-size: 13px; color: var(--brume); margin-bottom: 6px; }
+
+/* Le bouton reprend le biseau en pixels du bloc d'astralite. */
+.play {
+  width: 100%;
+  height: 74px;
+  font-size: 28px;
+  font-weight: 700;
+  background: var(--astralite);
+  box-shadow: inset var(--pixel) var(--pixel) 0 var(--reflet), inset calc(var(--pixel) * -1) calc(var(--pixel) * -1) 0 #46349f;
+}
+.play:hover:not(:disabled) { background: #8a71f0; }
+.play:active:not(:disabled) { box-shadow: inset var(--pixel) var(--pixel) 0 #46349f, inset calc(var(--pixel) * -1) calc(var(--pixel) * -1) 0 var(--reflet); }
+.play:disabled { background: var(--bord); color: var(--brume); box-shadow: none; font-size: 20px; }
+.progress { margin-top: 10px; }
+.track { height: 8px; background: var(--socle); }
+#bar { height: 100%; width: 0; background: var(--cristal); }
+.progress p { font-size: 13px; color: var(--brume); margin-top: 4px; }
+
+.notice { position: fixed; top: 52px; right: 32px; width: 400px; max-width: calc(100% - 64px); padding: 14px 16px; background: var(--nuit); border-radius: 3px; box-shadow: 0 0 0 2px var(--reflet); display: flex; flex-wrap: wrap; gap: 10px; }
+.notice p { flex: 1 0 100%; overflow-wrap: anywhere; max-height: 200px; overflow-y: auto; user-select: text; }
+
+dialog { margin: auto; width: 440px; padding: 26px; border: 0; border-radius: 3px; background: var(--nuit); color: inherit; box-shadow: 0 0 0 2px var(--astralite); }
+dialog::backdrop { background: rgb(20 17 43 / 0.7); }
+dialog h2 { font-size: 21px; margin-bottom: 10px; }
+.code { font: 600 32px/1 Consolas, monospace; letter-spacing: 0.08em; color: var(--cristal); margin: 18px 0; user-select: text; }
+.muted { color: var(--brume); font-size: 14px; margin-bottom: 16px; }

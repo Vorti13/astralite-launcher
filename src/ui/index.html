@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'">
+<title>Astralite</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="account">
+    <span id="account-name"></span>
+    <button id="login" class="quiet">Se connecter avec Microsoft</button>
+    <button id="logout" class="quiet" hidden>Se déconnecter</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="brand">
+      <img src="logo.png" alt="" width="64" height="64">
+      <h1>Astralite</h1>
+    </div>
+    <p id="server" class="server" role="status"></p>
+    <section class="news" aria-labelledby="news-title">
+      <h2 id="news-title">Actualités</h2>
+      <div id="news"></div>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <fieldset id="variants">
+    <legend>Version du modpack</legend>
+  </fieldset>
+
+  <div class="ram">
+    <label for="ram">Mémoire (RAM) <output id="ram-value" for="ram"></output></label>
+    <input id="ram" type="range" min="3" step="1">
+    <p id="ram-hint"></p>
+    <button id="folder" class="link">Ouvrir le dossier du jeu</button>
+  </div>
+
+  <div class="launch">
+    <button id="play" class="play">Jouer</button>
+    <div id="progress" class="progress" hidden>
+      <div class="track"><div id="bar"></div></div>
+      <p id="progress-label" role="status"></p>
+    </div>
+  </div>
+</footer>
+
+<div id="notice" class="notice" role="alert" hidden>
+  <p id="notice-text"></p>
+  <button id="notice-action" class="quiet" hidden></button>
+  <button id="notice-close" class="quiet">Fermer</button>
+</div>
+
+<dialog id="login-dialog" aria-labelledby="login-title">
+  <h2 id="login-title">Connexion à Microsoft</h2>
+  <p>Une page Microsoft s'est ouverte dans ton navigateur. Colle ce code, il est déjà copié :</p>
+  <p id="login-code" class="code">…</p>
+  <p class="muted">Cette fenêtre se fermera toute seule une fois la connexion faite.</p>
+  <button id="login-cancel" class="quiet">Annuler</button>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

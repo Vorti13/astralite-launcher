@@ -1,0 +1,81 @@
+'use strict';
+// Fabrique pack/pack.json à partir de l'instance CurseForge de référence.
+// Usage : npm run pack            (réglages dans tools/pack.config.json)
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const root = path.join(__dirname, '..');
+const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'pack.config.json'), 'utf8'));
+const instance = config.instance.replace('%USERPROFILE%', process.env.USERPROFILE);
+const out = path.join(root, 'pack');
+const instanceJson = JSON.parse(fs.readFileSync(path.join(instance, 'minecraftinstance.json'), 'utf8').replace(/^\uFEFF/, ''));
+
+const sha1 = (data) => crypto.createHash('sha1').update(data).digest('hex');
+const all = config.variants.map((v) => v.id);
+const matches = (list, name) => list.some((prefix) => name.toLowerCase().startsWith(prefix.toLowerCase()));
+
+fs.rmSync(path.join(out, 'files'), { recursive: true, force: true });
+
+const files = [];
+function addLocal(relative, data, extra) {
+  const src = `files/${extra.folder ?? 'commun'}/${relative}`;
+  delete extra.folder;
+  fs.mkdirSync(path.dirname(path.join(out, src)), { recursive: true });
+  fs.writeFileSync(path.join(out, src), data);
+  files.push({ path: relative, src, sha1: sha1(data), size: data.length, ...extra });
+}
+
+const addons = new Map(instanceJson.installedAddons.map((a) => [a.installedFile.fileName, a]));
+const warnings = [];
+for (const folder of ['mods', 'resourcepacks', 'shaderpacks']) {
+  for (const name of fs.readdirSync(path.join(instance, folder)).sort()) {
+    if (!/\.(jar|zip)$/i.test(name) || matches(config.ignore, name)) continue;
+    const data = fs.readFileSync(path.join(instance, folder, name));
+    const visual = folder !== 'mods' || matches(config.detailOnly, name);
+    const extra = {
+      policy: 'sync',
+      variants: visual ? all.filter((id) => id !== 'soft') : all,
+      server: folder === 'mods' && !visual && !matches(config.clientOnly, name),
+    };
+    const addon = addons.get(name);
+    const url = addon?.installedFile.downloadUrl;
+    if (url) {
+      files.push({ path: `${folder}/${name}`, url, sha1: sha1(data), size: data.length, ...extra });
+    } else if (matches(config.ownFiles, name)) {
+      addLocal(`${folder}/${name}`, data, extra);
+    } else {
+      warnings.push(`${name} n'a pas de lien CurseForge et n'est pas dans "ownFiles" : ignoré.`);
+    }
+  }
+}
+
+for (const relative of config.configs.sync) {
+  addLocal(`config/${relative}`, fs.readFileSync(path.join(instance, 'config', relative)), { policy: 'sync', variants: all, server: true });
+}
+for (const relative of config.configs.once) {
+  addLocal(`config/${relative}`, fs.readFileSync(path.join(instance, 'config', relative)), { policy: 'once', variants: all, server: false });
+}
+for (const variant of config.variants) {
+  for (const [relative, lines] of Object.entries(variant.defaults)) {
+    addLocal(relative, Buffer.from(lines.join('\n') + '\n'), { folder: variant.id, policy: 'once', variants: [variant.id], server: false });
+  }
+}
+
+const pack = {
+  formatVersion: 1,
+  minecraft: instanceJson.gameVersion,
+  forge: { version: instanceJson.baseModLoader.name.replace('forge-', ''), installerSha1: config.forgeInstallerSha1 },
+  server: config.server,
+  variants: config.variants.map(({ defaults, ...variant }) => variant),
+  files,
+};
+fs.writeFileSync(path.join(out, 'pack.json'), JSON.stringify(pack, null, 1));
+
+for (const id of all) {
+  const list = files.filter((f) => f.variants.includes(id));
+  const mo = Math.round(list.reduce((s, f) => s + f.size, 0) / 1e6);
+  console.log(`${id} : ${list.filter((f) => f.path.startsWith('mods/')).length} mods, ${list.length} fichiers, ${mo} Mo`);
+}
+console.log(`serveur : ${files.filter((f) => f.server && f.path.startsWith('mods/')).length} mods`);
+warnings.forEach((w) => console.warn('ATTENTION :', w));

@@ -1,0 +1,49 @@
+{
+  "instance": "%USERPROFILE%/curseforge/minecraft/Instances/ta mere",
+  "forgeInstallerSha1": "f0cc7ca229a7df939e17357ebf8078401879bd29",
+  "server": { "name": "Astralite", "address": "" },
+  "ownFiles": ["astralite-"],
+  "ignore": ["Quark Programmer Art"],
+  "detailOnly": [
+    "AmbientSounds", "CreativeCore", "sound-physics", "rustling_leaves", "LivingWind",
+    "kj-foliage", "weatherglass", "spatial-gui", "oculus"
+  ],
+  "clientOnly": ["embeddium", "zoomify"],
+  "configs": {
+    "sync": [
+      "quark-common.toml", "supplementaries-common.toml", "moonlight-common.toml", "create-common.toml",
+      "farmersdelight-common.toml", "lootr-common.toml", "curios-common.toml", "zeta-common.toml",
+      "streamsreflowing.properties", "integrated_api.properties", "idas.toml", "betterdungeons-forge-1_20.toml",
+      "moogs_structures.json", "timber.json", "veinminer.json"
+    ],
+    "once": []
+  },
+  "variants": [
+    {
+      "id": "detaillee",
+      "name": "Détaillée",
+      "description": "Shaders, textures Faithful 64x, vent, feuilles et sons d'ambiance.",
+      "requirement": "Pour les PC avec une bonne carte graphique",
+      "ramGb": 8,
+      "defaults": {
+        "options.txt": [
+          "version:3465", "lang:fr_fr", "renderDistance:12", "simulationDistance:8", "maxFps:260",
+          "resourcePacks:[\"vanilla\",\"mod_resources\",\"file/Better-Leaves-9.6.zip\",\"file/Faithful 64x - Beta 9.zip\"]"
+        ],
+        "config/oculus.properties": ["shaderPack=Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip", "enableShaders=true", "maxShadowRenderDistance=32"]
+      }
+    },
+    {
+      "id": "soft",
+      "name": "Soft",
+      "description": "Le même contenu de jeu, sans les effets visuels et sonores.",
+      "requirement": "Pour les PC plus modestes",
+      "ramGb": 5,
+      "defaults": {
+        "options.txt": [
+          "version:3465", "lang:fr_fr", "renderDistance:8", "simulationDistance:6", "maxFps:120", "graphicsMode:0", "particles:1"
+        ]
+      }
+    }
+  ]
+}
