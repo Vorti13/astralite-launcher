@@ -133,6 +133,14 @@ guard(async () => {
   setInterval(renderServer, 60000);
 })();
 
-// Les étoiles s'arrêtent dès que la fenêtre n'est plus au premier plan, pour laisser le PC au jeu.
-window.addEventListener('blur', () => document.body.classList.add('calme'));
-window.addEventListener('focus', () => document.body.classList.remove('calme'));
+// La vidéo et les étoiles s'arrêtent dès que la fenêtre n'est plus au premier plan, pour laisser le PC au jeu.
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function animate() {
+  const moving = document.hasFocus() && !reduced.matches;
+  document.body.classList.toggle('calme', !moving);
+  if (moving) $('fond').play().catch(() => {});
+  else $('fond').pause();
+}
+for (const event of ['focus', 'blur']) window.addEventListener(event, animate);
+reduced.addEventListener('change', animate);
+animate();

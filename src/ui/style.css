@@ -19,13 +19,19 @@ body {
   font: 15px/1.5 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
   user-select: none;
   overflow: hidden;
-  /* L'image occupe toute la fenêtre et se fond dans la nuit vers le bas : aucun bord visible. */
+  background: var(--nuit);
+}
+
+/* La vidéo occupe toute la fenêtre et se fond dans la nuit vers le bas : aucun bord visible. */
+#fond, .voile { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#fond { z-index: -2; object-fit: cover; }
+.voile {
+  z-index: -1;
   background:
     linear-gradient(to top, rgb(18 16 42 / .97) 0, rgb(18 16 42 / .9) 150px, rgb(18 16 42 / .3) 250px, transparent 340px),
     radial-gradient(620px 330px at 160px calc(100% - 230px), rgb(18 16 42 / .88) 25%, transparent),
     linear-gradient(100deg, rgb(24 18 66 / .6) 0, rgb(24 18 66 / .2) 34%, transparent 50%),
-    linear-gradient(to bottom, rgb(18 16 42 / .5), transparent 90px),
-    url(fond.webp) 50% 25% / cover var(--nuit);
+    linear-gradient(to bottom, rgb(18 16 42 / .5), transparent 90px);
 }
 
 button, input { font: inherit; color: inherit; }
