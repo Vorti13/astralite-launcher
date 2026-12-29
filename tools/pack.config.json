@@ -3,12 +3,13 @@
   "forgeInstallerSha1": "f0cc7ca229a7df939e17357ebf8078401879bd29",
   "server": { "name": "Astralite", "address": "" },
   "ownFiles": ["astralite-"],
+  "ownModsDir": "%USERPROFILE%/curseforge/minecraft/Instances/test claude/mods",
   "ignore": ["Quark Programmer Art"],
   "detailOnly": [
     "AmbientSounds", "CreativeCore", "sound-physics", "rustling_leaves", "LivingWind",
     "kj-foliage", "weatherglass", "spatial-gui", "oculus"
   ],
-  "clientOnly": ["embeddium", "zoomify"],
+  "clientOnly": ["embeddium", "zoomify", "astralite-lancement", "astralite-menu"],
   "clientExtras": ["astralite-correctifs-1.0.0.jar"],
   "configs": {
     "sync": [

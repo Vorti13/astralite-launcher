@@ -312,16 +312,40 @@
    "server": true
   },
   {
-   "path": "mods/astralite-1.20.1-2.1.0.jar",
-   "src": "files/commun/mods/astralite-1.20.1-2.1.0.jar",
-   "sha1": "5e180b2b8d5c684cd6f94ed000604bc60477deb3",
-   "size": 658165,
+   "path": "mods/astralite-1.20.1-2.1.2.jar",
+   "src": "files/commun/mods/astralite-1.20.1-2.1.2.jar",
+   "sha1": "15a7f6109305c444caa62e72fa016668a06f7034",
+   "size": 658955,
    "policy": "sync",
    "variants": [
     "detaillee",
     "soft"
    ],
    "server": true
+  },
+  {
+   "path": "mods/astralite-lancement-1.20.1-1.3.0.jar",
+   "src": "files/commun/mods/astralite-lancement-1.20.1-1.3.0.jar",
+   "sha1": "973fce5f390492bfb350157951b8094311b2a6a4",
+   "size": 729737,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/astralite-menu-1.20.1-1.3.0.jar",
+   "src": "files/commun/mods/astralite-menu-1.20.1-1.3.0.jar",
+   "sha1": "aef81086977124da0679c8c9e3de7e8cde463340",
+   "size": 45226464,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
   },
   {
    "path": "mods/bclib-20.0.24.jar",

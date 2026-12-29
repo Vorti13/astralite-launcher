@@ -29,9 +29,16 @@ function addLocal(relative, data, extra) {
 const addons = new Map(instanceJson.installedAddons.map((a) => [a.installedFile.fileName, a]));
 const warnings = [];
 for (const folder of ['mods', 'resourcepacks', 'shaderpacks']) {
-  for (const name of fs.readdirSync(path.join(instance, folder)).sort()) {
+  // Les mods faits maison viennent de leur propre dossier, où leurs nouvelles versions arrivent en premier.
+  const own = folder === 'mods' && config.ownModsDir?.replace('%USERPROFILE%', process.env.USERPROFILE);
+  const names = new Map(fs.readdirSync(path.join(instance, folder)).map((n) => [n, path.join(instance, folder)]));
+  if (own) {
+    for (const name of names.keys()) if (matches(config.ownFiles, name)) names.delete(name);
+    for (const name of fs.readdirSync(own)) if (matches(config.ownFiles, name)) names.set(name, own);
+  }
+  for (const name of [...names.keys()].sort()) {
     if (!/\.(jar|zip)$/i.test(name) || matches(config.ignore, name)) continue;
-    const data = fs.readFileSync(path.join(instance, folder, name));
+    const data = fs.readFileSync(path.join(names.get(name), name));
     const visual = folder !== 'mods' || matches(config.detailOnly, name);
     const extra = {
       policy: 'sync',
