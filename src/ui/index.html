@@ -8,11 +8,7 @@
 </head>
 <body>
 <header>
-  <div class="account">
-    <span id="account-name"></span>
-    <button id="login" class="quiet">Se connecter avec Microsoft</button>
-    <button id="logout" class="quiet" hidden>Se déconnecter</button>
-  </div>
+  <p id="version"></p>
 </header>
 
 <main>
@@ -55,14 +51,6 @@
   <button id="notice-action" class="quiet" hidden></button>
   <button id="notice-close" class="quiet">Fermer</button>
 </div>
-
-<dialog id="login-dialog" aria-labelledby="login-title">
-  <h2 id="login-title">Connexion à Microsoft</h2>
-  <p>Une page Microsoft s'est ouverte dans ton navigateur. Colle ce code, il est déjà copié :</p>
-  <p id="login-code" class="code">…</p>
-  <p class="muted">Cette fenêtre se fermera toute seule une fois la connexion faite.</p>
-  <button id="login-cancel" class="quiet">Annuler</button>
-</dialog>
 
 <script src="app.js"></script>
 </body>

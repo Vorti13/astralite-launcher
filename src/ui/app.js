@@ -55,18 +55,11 @@ function renderRam() {
 }
 
 function renderPlay() {
-  const locked = preparing || state.playing;
-  $('play').disabled = locked;
-  $('play').textContent = state.playing ? 'Jeu en cours' : preparing ? 'Préparation…' : 'Jouer';
+  $('play').disabled = preparing;
+  $('play').textContent = preparing ? 'Préparation…' : 'Jouer';
   $('progress').hidden = !preparing;
-  $('ram').disabled = locked;
-  document.querySelectorAll('.variant input').forEach((input) => (input.disabled = locked));
-}
-
-function renderAccount() {
-  $('account-name').textContent = state.account ? state.account.name : '';
-  $('login').hidden = Boolean(state.account);
-  $('logout').hidden = !state.account;
+  $('ram').disabled = preparing;
+  document.querySelectorAll('.variant input').forEach((input) => (input.disabled = preparing));
 }
 
 async function renderServer() {
@@ -99,26 +92,6 @@ async function renderNews() {
   if (!news.length) $('news').textContent = 'Rien de nouveau pour le moment.';
 }
 
-async function login() {
-  $('login').disabled = true;
-  try {
-    const next = await launcher.login();
-    if (next) state = next;
-  } finally {
-    $('login').disabled = false;
-    if ($('login-dialog').open) $('login-dialog').close();
-    renderAccount();
-  }
-}
-
-$('login').addEventListener('click', guard(login));
-$('login-cancel').addEventListener('click', () => $('login-dialog').close());
-$('login-dialog').addEventListener('close', () => launcher.cancelLogin());
-$('logout').addEventListener('click', guard(async () => {
-  state = await launcher.logout();
-  renderAccount();
-}));
-
 $('ram').addEventListener('input', () => ($('ram-value').textContent = `${$('ram').value} Go`));
 $('ram').addEventListener('change', guard(async () => {
   selected().ramGb = Number($('ram').value);
@@ -130,17 +103,13 @@ $('notice-close').addEventListener('click', () => ($('notice').hidden = true));
 
 $('play').addEventListener('click', guard(async () => {
   $('notice').hidden = true;
-  if (!state.account) await login();
-  if (!state.account) return;
   preparing = true;
   renderPlay();
   try {
     await launcher.play(state.variant);
+    notify("Le launcher officiel s'ouvre. Choisis le profil « Astralite » à côté du bouton Jouer, puis lance le jeu.");
   } finally {
     preparing = false;
-    // La session a pu expirer pendant la préparation : on relit l'état réel.
-    state = await launcher.state();
-    renderAccount();
     renderPlay();
   }
 }));
@@ -148,20 +117,6 @@ $('play').addEventListener('click', guard(async () => {
 launcher.on('progress', ({ label, fraction }) => {
   $('bar').style.width = `${Math.round(fraction * 100)}%`;
   $('progress-label').textContent = `${label}, ${Math.round(fraction * 100)} %`;
-});
-launcher.on('login-code', ({ code }) => {
-  $('login-code').textContent = code;
-  if (!$('login-dialog').open) $('login-dialog').showModal();
-});
-launcher.on('game', ({ playing, crashed }) => {
-  state.playing = playing;
-  renderPlay();
-  if (crashed) {
-    notify("Minecraft s'est fermé à cause d'une erreur. Le journal aide à trouver la cause.", {
-      label: 'Ouvrir le journal',
-      run: guard(() => launcher.openFolder('logs')),
-    });
-  }
 });
 launcher.on('update', ({ version }) => {
   notify(`La version ${version} du launcher est prête.`, { label: 'Redémarrer et installer', run: guard(() => launcher.installUpdate()) });
@@ -171,7 +126,7 @@ guard(async () => {
   state = await launcher.state();
   renderVariants();
   renderRam();
-  renderAccount();
+  $('version').textContent = `Launcher ${state.version}, Minecraft ${state.minecraft}`;
   renderPlay();
   renderServer();
   renderNews();

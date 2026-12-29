@@ -8,7 +8,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { syncPack, safeJoin, checkPack } = require('../src/core/pack');
 const { ping, packet, varint, readVarint, splitAddress } = require('../src/core/ping');
-const { allowed, libraryKey } = require('../src/core/game');
+const { saveProfile, addServer } = require('../src/core/official');
 
 function setup() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'astralite-'));
@@ -99,11 +99,53 @@ test('ping lit une réponse découpée en morceaux, et signale un serveur étein
   assert.deepEqual(await ping(`127.0.0.1:${port}`), { online: false });
 });
 
-test('varint, adresses, règles et bibliothèques', () => {
+test('varint et adresses', () => {
   for (const n of [0, 127, 128, 25565, 2097151]) assert.equal(readVarint(varint(n), 0)[0], n);
   assert.deepEqual(splitAddress('jeu.fr:25570'), { host: 'jeu.fr', port: 25570 });
-  assert.equal(allowed([{ action: 'allow', os: { name: 'osx' } }]), false);
-  assert.equal(allowed([{ action: 'allow' }, { action: 'disallow', os: { name: 'osx' } }]), true);
-  assert.equal(allowed([{ action: 'allow', features: { is_demo_user: true } }]), false);
-  assert.notEqual(libraryKey('org.lwjgl:lwjgl:3.3.1'), libraryKey('org.lwjgl:lwjgl:3.3.1:natives-windows'));
+});
+
+function profiles(content) {
+  const minecraftDir = fs.mkdtempSync(path.join(os.tmpdir(), 'astralite-mc-'));
+  const file = path.join(minecraftDir, 'launcher_profiles.json');
+  if (content != null) fs.writeFileSync(file, content);
+  const save = (extra = {}) =>
+    saveProfile({ minecraftDir, gameDir: 'C:\\jeu', versionId: 'forge', ramGb: 8, label: 'Soft', icon: 'x', isRunning: async () => false, ...extra });
+  return { save, file, read: () => JSON.parse(fs.readFileSync(file, 'utf8')) };
+}
+
+test('le profil est ajouté sans toucher aux autres, et une copie est gardée', async () => {
+  const before = { profiles: { perso: { name: 'Perso', icon: 'Grass' } }, settings: { a: 1 }, version: 6 };
+  const p = profiles(JSON.stringify(before));
+  assert.equal(await p.save(), true);
+  const { astralite, ...others } = p.read().profiles;
+  assert.deepEqual(others, before.profiles);
+  assert.deepEqual(p.read().settings, before.settings);
+  assert.match(astralite.javaArgs, /^-Xmx8G /);
+  assert.deepEqual(JSON.parse(fs.readFileSync(`${p.file}.avant-astralite`, 'utf8')), before);
+});
+
+test('launcher officiel ouvert : refus si le profil change, accord sinon', async () => {
+  const p = profiles('{"profiles":{}}');
+  const isRunning = async () => true;
+  await assert.rejects(p.save({ isRunning }), /Ferme/);
+  assert.deepEqual(p.read(), { profiles: {} });
+  await p.save();
+  assert.equal(await p.save({ isRunning }), false);
+  await assert.rejects(p.save({ isRunning, ramGb: 6 }), /Ferme/);
+});
+
+test('un fichier de profils illisible ou absent n’est jamais remplacé', async () => {
+  const p = profiles('{cassé');
+  await assert.rejects(p.save(), /illisible/);
+  assert.equal(fs.readFileSync(p.file, 'utf8'), '{cassé');
+  await assert.rejects(profiles(null).save(), /première fois/);
+});
+
+test('le serveur est ajouté une seule fois, en gardant ceux du joueur', () => {
+  const first = addServer(null, { name: 'Ancien', address: 'a.fr' });
+  const both = addServer(first, { name: 'Astralite', address: 'b.fr:25570' });
+  assert.equal(both.readInt32BE(3 + 1 + 2 + 7 + 1), 2);
+  assert.ok(both.includes('a.fr') && both.includes('b.fr:25570'));
+  assert.equal(both.length, first.length + 1 + 2 + 4 + 2 + 9 + 1 + 2 + 2 + 2 + 10 + 1);
+  assert.equal(addServer(both, { name: 'Astralite', address: 'b.fr:25570' }), both);
 });

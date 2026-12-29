@@ -8,15 +8,13 @@
 
 Le launcher lira alors le dossier `pack/` de la branche `main`. Le dépôt étant public, tout le monde peut télécharger ton mod Astralite.
 
-## 2. Autoriser la connexion Microsoft
+## 2. Comment les joueurs se connectent
 
-1. Va sur https://entra.microsoft.com, puis **Inscriptions d'applications** > **Nouvelle inscription**.
-2. Nom : `Astralite Launcher`. Type de comptes : **comptes Microsoft personnels uniquement**.
-3. Dans **Authentification**, active **Autoriser les flux clients publics**. Ne crée aucun secret.
-4. Copie l'**ID d'application (client)** dans `src/config.json`, champ `microsoftClientId`.
-5. Demande l'accès à l'API Minecraft avec le formulaire https://aka.ms/mce-reviewappid. Il demande aussi l'**ID de l'annuaire (locataire)** et un lien vers ton projet : fais donc l'étape 1 avant. Les demandes sont examinées chaque semaine, et en envoyer plusieurs n'accélère rien.
+Le launcher ne demande aucun compte. Il installe Forge et les mods, ajoute un profil **Astralite** dans le launcher officiel de Minecraft, puis l'ouvre. Le joueur y est déjà connecté : il choisit ce profil et clique sur Jouer.
 
-Tant que Microsoft n'a pas accepté la demande, la connexion échoue avec un message qui le signale.
+- Le launcher officiel doit être installé et avoir été ouvert au moins une fois.
+- Il doit être fermé quand on change de version ou de RAM.
+- Les autres profils ne sont pas modifiés. Une copie des profils d'origine est gardée dans `.minecraft`, avec l'extension `.avant-astralite`.
 
 ## 3. Ouvrir le serveur
 

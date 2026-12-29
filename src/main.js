@@ -1,18 +1,17 @@
 'use strict';
-const { app, BrowserWindow, clipboard, ipcMain, safeStorage, shell } = require('electron');
-const fs = require('node:fs');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const fsp = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
 const config = require('./config.json');
-const auth = require('./core/auth');
+const official = require('./core/official');
 const { ping } = require('./core/ping');
 const { fetchJson } = require('./core/download');
 const { loadPack, syncPack } = require('./core/pack');
-const { installGame, buildCommand } = require('./core/game');
+const { installForge } = require('./core/game');
 
 const root = process.env.ASTRALITE_HOME || path.join(app.getPath('appData'), '.astralite');
+const minecraftDir = process.env.ASTRALITE_MINECRAFT || path.join(app.getPath('appData'), '.minecraft');
 app.setPath('userData', path.join(root, 'launcher'));
 
 const sources = {
@@ -21,18 +20,13 @@ const sources = {
   cacheDir: path.join(root, 'cache'),
 };
 const settingsFile = path.join(root, 'reglages.json');
-const accountFile = path.join(root, 'compte.bin');
 const totalRamGb = Math.round(os.totalmem() / 2 ** 30);
 const maxRamGb = Math.max(4, totalRamGb - 4);
 
 let window;
 let pack;
 let settings = { variant: null, ramGb: {} };
-let account = null; // { name, uuid, refreshToken }
-let session = null;
-let loginAbort = null;
 let busy = false;
-let game = null;
 
 const send = (channel, data) => {
   if (window && !window.isDestroyed()) window.webContents.send(channel, data);
@@ -49,19 +43,6 @@ async function loadLocal() {
   } catch {
     /* premier démarrage */
   }
-  try {
-    account = JSON.parse(safeStorage.decryptString(await fsp.readFile(accountFile)));
-  } catch {
-    account = null;
-  }
-}
-
-async function saveAccount() {
-  if (!account) return fsp.rm(accountFile, { force: true });
-  // Sans chiffrement disponible, on préfère redemander la connexion que d'écrire le jeton en clair.
-  if (!safeStorage.isEncryptionAvailable()) return;
-  await fsp.mkdir(root, { recursive: true });
-  await fsp.writeFile(accountFile, safeStorage.encryptString(JSON.stringify(account)));
 }
 
 const ramFor = (variant) => Math.min(settings.ramGb[variant.id] ?? variant.ramGb, maxRamGb);
@@ -69,15 +50,12 @@ const ramFor = (variant) => Math.min(settings.ramGb[variant.id] ?? variant.ramGb
 function publicState() {
   return {
     version: app.getVersion(),
-    loginReady: Boolean(config.microsoftClientId),
-    account: account && { name: account.name },
     server: pack.server,
     minecraft: pack.minecraft,
     variants: pack.variants.map((v) => ({ ...v, ramGb: ramFor(v), defaultRamGb: v.ramGb })),
     variant: pack.variants.some((v) => v.id === settings.variant) ? settings.variant : pack.variants[0].id,
     maxRamGb,
     totalRamGb,
-    playing: Boolean(game),
     busy,
   };
 }
@@ -88,72 +66,34 @@ function findVariant(id) {
   return variant;
 }
 
-async function openSession(tokens) {
-  session = await auth.minecraftSession(config.microsoftClientId, tokens.access_token);
-  account = { name: session.name, uuid: session.uuid, refreshToken: tokens.refresh_token ?? account?.refreshToken };
-  await saveAccount();
-}
-
-async function currentSession() {
-  if (!account) throw new Error("Connecte-toi d'abord avec ton compte Microsoft.");
-  if (session && session.expiresAt - Date.now() > 10 * 60 * 1000) return session;
-  try {
-    await openSession(await auth.refresh(config.microsoftClientId, account.refreshToken));
-  } catch (error) {
-    if (error.expired) {
-      account = session = null;
-      await saveAccount();
-    }
-    throw error;
-  }
-  return session;
-}
-
 async function play(variantId) {
-  if (busy || game) throw new Error('Le jeu est déjà lancé ou en préparation.');
+  if (busy) throw new Error('Une préparation est déjà en cours.');
   busy = true;
   const report = (label, fraction) => send('progress', { label, fraction });
   try {
-    report('Connexion au compte', 0);
-    const player = await currentSession();
+    report('Recherche du launcher officiel', 0);
+    const launcher = await official.findLauncher();
+    if (!launcher) throw new Error("Installe d'abord le launcher officiel de Minecraft, depuis minecraft.net.");
     ({ pack } = await loadPack(sources));
     const variant = findVariant(variantId);
     const gameDir = path.join(root, 'instances', variant.id);
-    const java = await installGame(root, pack, report);
-    await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f) => report('Téléchargement des mods', 0.7 + 0.28 * f) });
-    report('Lancement de Minecraft', 0.99);
-    const args = await buildCommand({
-      root,
-      pack,
-      gameDir,
-      session: player,
-      ramMb: ramFor(variant) * 1024,
-      server: pack.server.address || null,
-      launcherVersion: app.getVersion(),
-    });
-    await startGame(java, args, gameDir);
+    const versionId = await installForge(root, minecraftDir, pack, report);
+    await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f) => report('Téléchargement des mods', 0.4 + 0.58 * f) });
+    await official.saveServer(gameDir, pack.server);
+    report('Création du profil', 0.99);
+    await official.saveProfile({ minecraftDir, gameDir, versionId, ramGb: ramFor(variant), label: variant.name, icon: await profileIcon() });
+    await official.openLauncher(launcher);
+  } catch (error) {
+    if (['EBUSY', 'EPERM'].includes(error.code)) throw new Error("Un fichier du jeu est utilisé. Ferme Minecraft, puis réessaie.");
+    throw error;
   } finally {
     busy = false;
   }
 }
 
-async function startGame(java, args, gameDir) {
-  await fsp.mkdir(path.join(root, 'logs'), { recursive: true });
-  // Écrire dans un fichier plutôt qu'un tube : le jeu continue si le launcher est fermé.
-  const log = fs.openSync(path.join(root, 'logs', 'jeu.log'), 'w');
-  const child = spawn(java.replace(/java\.exe$/, 'javaw.exe'), args, { cwd: gameDir, detached: true, stdio: ['ignore', log, log] });
-  fs.closeSync(log);
-  await new Promise((resolve, reject) => {
-    child.once('spawn', resolve);
-    child.once('error', reject);
-  });
-  child.unref();
-  game = child;
-  send('game', { playing: true });
-  child.on('exit', (code) => {
-    game = null;
-    send('game', { playing: false, crashed: code !== 0 });
-  });
+async function profileIcon() {
+  const image = await fsp.readFile(path.join(__dirname, 'ui', 'profil.png'));
+  return `data:image/png;base64,${image.toString('base64')}`;
 }
 
 const handlers = {
@@ -169,28 +109,6 @@ const handlers = {
     settings.ramGb[variant.id] = ram;
     await saveSettings();
   },
-  login: async () => {
-    if (!config.microsoftClientId) {
-      throw new Error("La connexion Microsoft n'est pas encore configurée dans ce launcher.");
-    }
-    loginAbort?.abort();
-    const abort = (loginAbort = new AbortController());
-    const login = await auth.startLogin(config.microsoftClientId);
-    if (abort.signal.aborted) return null;
-    send('login-code', { code: login.userCode });
-    clipboard.writeText(login.userCode);
-    if (/^https:\/\/([\w-]+\.)*(microsoft|microsoftonline)\.com\//.test(login.url)) shell.openExternal(login.url);
-    const tokens = await auth.waitForLogin(config.microsoftClientId, login, abort.signal);
-    if (!tokens) return null;
-    await openSession(tokens);
-    return publicState();
-  },
-  cancelLogin: async () => loginAbort?.abort(),
-  logout: async () => {
-    account = session = null;
-    await saveAccount();
-    return publicState();
-  },
   play,
   ping: async () => (pack.server.address ? ping(pack.server.address) : null),
   news: async () => {
@@ -198,7 +116,7 @@ const handlers = {
     return sources.baseUrl ? fetchJson(`${sources.baseUrl}news.json`, { timeout: 8000 }).catch(local) : local();
   },
   openFolder: async (what) => {
-    const dir = what === 'logs' ? path.join(root, 'logs') : path.join(root, 'instances', findVariant(what).id);
+    const dir = path.join(root, 'instances', findVariant(what).id);
     await fsp.mkdir(dir, { recursive: true });
     await shell.openPath(dir);
   },

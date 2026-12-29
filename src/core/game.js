@@ -1,16 +1,14 @@
 'use strict';
-// Installation de Java, de Minecraft et de Forge, puis construction de la ligne de commande.
+// Installation de Forge. Minecraft lui-même est téléchargé et lancé par le launcher officiel.
 const fsp = require('node:fs/promises');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { fetchJson, download, downloadMissing, sizeOf } = require('./download');
+const { fetchJson, downloadMissing, sizeOf } = require('./download');
 
-const VERSIONS = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const RUNTIMES =
   'https://launchermeta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json';
 const JAVA_COMPONENT = 'java-runtime-gamma'; // Java 17, exigé par Minecraft 1.20.1
 
-const readJson = async (file) => JSON.parse(await fsp.readFile(file, 'utf8'));
 const forgeId = (pack) => `${pack.minecraft}-forge-${pack.forge.version}`;
 
 async function installJava(dir, onProgress) {
@@ -25,53 +23,6 @@ async function installJava(dir, onProgress) {
   await downloadMissing(wanted, onProgress);
   await fsp.writeFile(marker, runtime.version.name);
   return java;
-}
-
-function ruleMatches(rule, features) {
-  if (rule.os) {
-    if (rule.os.name && rule.os.name !== 'windows') return false;
-    if (rule.os.arch && rule.os.arch !== 'x64') return false;
-  }
-  return Object.entries(rule.features ?? {}).every(([key, value]) => Boolean(features[key]) === value);
-}
-
-function allowed(rules, features = {}) {
-  if (!rules) return true;
-  let result = false;
-  for (const rule of rules) if (ruleMatches(rule, features)) result = rule.action === 'allow';
-  return result;
-}
-
-function libraryFiles(version, librariesDir) {
-  return version.libraries
-    .filter((lib) => allowed(lib.rules) && lib.downloads?.artifact)
-    .map((lib) => ({ name: lib.name, dest: path.join(librariesDir, lib.downloads.artifact.path), ...pick(lib.downloads.artifact) }));
-}
-const pick = ({ url, sha1, size }) => ({ url, sha1, size });
-
-async function installMinecraft(root, pack, onProgress) {
-  const id = pack.minecraft;
-  const jsonFile = path.join(root, 'versions', id, `${id}.json`);
-  if ((await sizeOf(jsonFile)) < 0) {
-    const entry = (await fetchJson(VERSIONS)).versions.find((v) => v.id === id);
-    if (!entry) throw new Error(`Minecraft ${id} est introuvable chez Mojang.`);
-    await download({ url: entry.url, dest: jsonFile, sha1: entry.sha1 });
-  }
-  const version = await readJson(jsonFile);
-  const indexFile = path.join(root, 'assets', 'indexes', `${version.assetIndex.id}.json`);
-  await downloadMissing([{ dest: indexFile, ...pick(version.assetIndex) }]);
-  const { objects } = await readJson(indexFile);
-  const files = [
-    { dest: path.join(root, 'versions', id, `${id}.jar`), ...pick(version.downloads.client) },
-    ...libraryFiles(version, path.join(root, 'libraries')),
-    ...Object.values(objects).map(({ hash, size }) => ({
-      dest: path.join(root, 'assets', 'objects', hash.slice(0, 2), hash),
-      url: `https://resources.download.minecraft.net/${hash.slice(0, 2)}/${hash}`,
-      sha1: hash,
-      size,
-    })),
-  ];
-  await downloadMissing(files, onProgress, 24);
 }
 
 function run(command, args, cwd) {
@@ -94,93 +45,41 @@ async function forgeInstaller(cacheDir, pack) {
   return dest;
 }
 
-async function installForge(root, pack, java, onProgress) {
+/** Copie les fichiers absents ou de taille différente. */
+async function copyTree(from, to) {
+  await fsp.mkdir(to, { recursive: true });
+  for (const entry of await fsp.readdir(from, { withFileTypes: true })) {
+    const source = path.join(from, entry.name);
+    const dest = path.join(to, entry.name);
+    if (entry.isDirectory()) await copyTree(source, dest);
+    else if ((await sizeOf(dest)) !== (await sizeOf(source))) await fsp.copyFile(source, dest);
+  }
+}
+
+/**
+ * Installe Forge dans notre dossier, puis le copie dans .minecraft.
+ * L'installateur de Forge ne travaille pas directement dans .minecraft : il y modifierait les profils du joueur.
+ */
+async function installForge(root, minecraftDir, pack, onStep) {
   const id = forgeId(pack);
-  const dir = path.join(root, 'versions', id);
-  const jsonFile = path.join(dir, `${id}.json`);
-  const marker = path.join(dir, '.complet');
+  const staging = path.join(root, 'forge', id);
+  const marker = path.join(staging, '.complet');
   if ((await sizeOf(marker)) < 0) {
-    const installer = await forgeInstaller(path.join(root, 'cache'), pack);
-    // L'installateur de Forge refuse de travailler sans ce fichier du launcher officiel.
-    const profiles = path.join(root, 'launcher_profiles.json');
-    if ((await sizeOf(profiles)) < 0) await fsp.writeFile(profiles, '{"profiles":{}}');
-    await run(java, ['-jar', installer, '--installClient', root], path.join(root, 'cache'));
+    onStep('Installation de Java', 0);
+    const java = await installJava(path.join(root, 'java'), (f) => onStep('Installation de Java', f * 0.2));
+    onStep('Installation de Forge', 0.2);
+    const cache = path.join(root, 'cache');
+    const installer = await forgeInstaller(cache, pack);
+    await fsp.mkdir(staging, { recursive: true });
+    await fsp.writeFile(path.join(staging, 'launcher_profiles.json'), '{"profiles":{}}');
+    await run(java, ['-jar', installer, '--installClient', staging], cache);
     await fsp.writeFile(marker, '');
   }
-  const version = await readJson(jsonFile);
-  const files = libraryFiles(version, path.join(root, 'libraries')).filter((f) => f.url);
-  await downloadMissing(files, onProgress);
-  // Forge attend le jar du jeu sous le nom de sa propre version (voir ignoreList dans ses arguments).
-  const jar = path.join(dir, `${id}.jar`);
-  if ((await sizeOf(jar)) <= 0) await fsp.copyFile(path.join(root, 'versions', pack.minecraft, `${pack.minecraft}.jar`), jar);
+  onStep('Installation de Forge', 0.35);
+  await copyTree(path.join(staging, 'libraries'), path.join(minecraftDir, 'libraries'));
+  const version = path.join('versions', id);
+  await copyTree(path.join(staging, version), path.join(minecraftDir, version));
+  return id;
 }
 
-const libraryKey = (name) => {
-  const [group, artifact, , classifier = ''] = name.split(':');
-  return `${group}:${artifact}:${classifier}`;
-};
-
-async function buildCommand({ root, pack, gameDir, session, ramMb, server, launcherVersion }) {
-  const id = forgeId(pack);
-  const vanilla = await readJson(path.join(root, 'versions', pack.minecraft, `${pack.minecraft}.json`));
-  const forge = await readJson(path.join(root, 'versions', id, `${id}.json`));
-  const libraries = path.join(root, 'libraries');
-  const natives = path.join(root, 'natives');
-  await fsp.mkdir(natives, { recursive: true });
-  await fsp.mkdir(gameDir, { recursive: true });
-
-  const byKey = new Map();
-  for (const lib of [...libraryFiles(forge, libraries), ...libraryFiles(vanilla, libraries)]) {
-    if (!byKey.has(libraryKey(lib.name))) byKey.set(libraryKey(lib.name), lib.dest);
-  }
-  const classpath = [...byKey.values(), path.join(root, 'versions', id, `${id}.jar`)].join(path.delimiter);
-  const features = { is_quick_play_multiplayer: Boolean(server) };
-  const values = {
-    auth_player_name: session.name,
-    auth_uuid: session.uuid,
-    auth_access_token: session.accessToken,
-    auth_xuid: session.xuid ?? '',
-    clientid: session.clientId ?? '',
-    user_type: 'msa',
-    version_name: id,
-    version_type: 'release',
-    game_directory: gameDir,
-    assets_root: path.join(root, 'assets'),
-    assets_index_name: vanilla.assetIndex.id,
-    natives_directory: natives,
-    library_directory: libraries,
-    classpath_separator: path.delimiter,
-    classpath,
-    launcher_name: 'Astralite',
-    launcher_version: launcherVersion,
-    quickPlayMultiplayer: server ?? '',
-  };
-  const expand = (list) =>
-    list
-      .flatMap((arg) => (typeof arg === 'string' ? arg : allowed(arg.rules, features) ? arg.value : []))
-      .map((arg) => arg.replace(/\$\{(\w+)\}/g, (whole, key) => values[key] ?? whole));
-
-  return [
-    `-Xms${Math.min(2048, ramMb)}m`,
-    `-Xmx${ramMb}m`,
-    '-XX:+UseG1GC',
-    '-XX:+ParallelRefProcEnabled',
-    '-XX:MaxGCPauseMillis=50',
-    ...expand([...vanilla.arguments.jvm, ...forge.arguments.jvm]),
-    forge.mainClass,
-    ...expand([...vanilla.arguments.game, ...forge.arguments.game]),
-  ];
-}
-
-async function installGame(root, pack, onStep) {
-  const step = (label, from, to) => {
-    onStep(label, from);
-    return (fraction) => onStep(label, from + (to - from) * fraction);
-  };
-  const java = await installJava(path.join(root, 'java'), step('Installation de Java', 0, 0.15));
-  await installMinecraft(root, pack, step('Téléchargement de Minecraft', 0.15, 0.6));
-  await installForge(root, pack, java, step('Installation de Forge', 0.6, 0.7));
-  return java;
-}
-
-module.exports = { installGame, installJava, forgeInstaller, buildCommand, run, allowed, libraryKey };
+module.exports = { installForge, installJava, forgeInstaller, run, copyTree };
