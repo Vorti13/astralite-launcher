@@ -1,0 +1,17 @@
+modLoader="lowcodefml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="astralite_correctifs"
+version="1.0.0"
+displayName="Astralite - Correctifs"
+displayTest="IGNORE_ALL_VERSION"
+description='''Corrige un plantage d'Improvable Skills 3 quand on ouvre l'inventaire creatif avec Maj enfoncee.'''
+
+[[dependencies.astralite_correctifs]]
+modId="improvableskills"
+mandatory=false
+versionRange="[20.1.13,)"
+ordering="NONE"
+side="CLIENT"

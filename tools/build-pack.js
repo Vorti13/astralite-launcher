@@ -50,6 +50,11 @@ for (const folder of ['mods', 'resourcepacks', 'shaderpacks']) {
   }
 }
 
+// Mods fabriqués pour ce pack, absents de l'instance CurseForge.
+for (const name of config.clientExtras) {
+  addLocal(`mods/${name}`, fs.readFileSync(path.join(root, 'mods-maison', name)), { policy: 'sync', variants: all, server: false });
+}
+
 for (const relative of config.configs.sync) {
   addLocal(`config/${relative}`, fs.readFileSync(path.join(instance, 'config', relative)), { policy: 'sync', variants: all, server: true });
 }

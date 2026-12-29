@@ -9,6 +9,7 @@
     "kj-foliage", "weatherglass", "spatial-gui", "oculus"
   ],
   "clientOnly": ["embeddium", "zoomify"],
+  "clientExtras": ["astralite-correctifs-1.0.0.jar"],
   "configs": {
     "sync": [
       "quark-common.toml", "supplementaries-common.toml", "moonlight-common.toml", "create-common.toml",

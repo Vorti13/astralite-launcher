@@ -780,6 +780,18 @@
    "server": false
   },
   {
+   "path": "mods/astralite-correctifs-1.0.0.jar",
+   "src": "files/commun/mods/astralite-correctifs-1.0.0.jar",
+   "sha1": "94b4e51253582c880e17be4c51571d262463d829",
+   "size": 2296,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
+  },
+  {
    "path": "config/quark-common.toml",
    "src": "files/commun/config/quark-common.toml",
    "sha1": "b118499796befabba7d1c0e0d9a1d4461cd04ee9",
