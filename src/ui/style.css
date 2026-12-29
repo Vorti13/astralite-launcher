@@ -121,10 +121,6 @@ legend { padding: 0; margin-bottom: 8px; font-size: 14px; color: var(--brume); }
 .play:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 6px 42px rgb(143 150 255 / .8); }
 .play:active:not(:disabled) { filter: brightness(.94); }
 .play:disabled { background: rgb(150 130 255 / .18); color: var(--brume); box-shadow: none; font-size: 20px; }
-.progress { margin-top: 10px; }
-.track { height: 6px; border-radius: 3px; overflow: hidden; background: rgb(150 130 255 / .2); }
-#bar { height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--lavande), var(--cyan)); }
-.progress p { font-size: 13px; color: var(--brume); margin-top: 4px; }
 
 .notice { position: fixed; top: 52px; right: 40px; width: 400px; max-width: calc(100% - 80px); padding: 18px 20px; border-radius: 18px; background: rgb(24 20 54 / .92); box-shadow: 0 12px 40px rgb(10 8 30 / .5); display: flex; flex-wrap: wrap; gap: 10px; }
 .notice p { flex: 1 0 100%; overflow-wrap: anywhere; max-height: 200px; overflow-y: auto; user-select: text; }
@@ -142,3 +138,16 @@ legend { padding: 0; margin-bottom: 8px; font-size: 14px; color: var(--brume); }
 @keyframes scintille { 50% { opacity: .95; } }
 .calme .etoiles i { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .etoiles i { animation: none; } }
+
+/* Panneau de téléchargement : au centre, sans cadre, posé sur la vidéo. */
+.loading { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; text-shadow: 0 1px 6px var(--nuit); background: radial-gradient(620px 340px at 50% 50%, rgb(18 16 42 / .86), rgb(18 16 42 / .55) 55%, transparent); }
+.loading h2 { font-size: 22px; font-weight: 600; color: var(--lavande); }
+.percent { font: 600 58px/1.1 'Segoe UI Variable Display', 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
+.blocks { display: grid; grid-template-columns: repeat(20, 20px); gap: 3px; margin: 12px 0 10px; }
+.blocks i { width: 20px; height: 20px; background: rgb(183 166 255 / .14); }
+.blocks i.posed { background: url(terre.svg) 0 0 / 20px; animation: pose .35s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes pose { from { transform: translateY(-32px); opacity: 0; } }
+.step { font-size: 16px; padding: 0 24px; }
+.detail { font-size: 13px; color: var(--brume); min-height: 20px; font-variant-numeric: tabular-nums; }
+body.busy main, body.busy footer, body.busy .notice { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .blocks i.posed { animation: none; } }

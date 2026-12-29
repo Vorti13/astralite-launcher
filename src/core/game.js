@@ -86,7 +86,7 @@ async function installForge(root, minecraftDir, pack, onStep) {
   const marker = path.join(staging, '.complet');
   if ((await sizeOf(marker)) < 0) {
     onStep('Installation de Java', 0);
-    const java = await installJava(path.join(root, 'java'), (f) => onStep('Installation de Java', f * 0.2));
+    const java = await installJava(path.join(root, 'java'), (f, done, total) => onStep('Installation de Java', f * 0.2, done, total));
     onStep('Installation de Forge', 0.2);
     const cache = path.join(root, 'cache');
     const installer = await forgeInstaller(cache, pack);

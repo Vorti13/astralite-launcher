@@ -97,7 +97,7 @@ async function downloadMissing(files, onProgress = () => {}, limit = 16) {
   await pool(missing, limit, (file) =>
     download(file, (bytes) => {
       done += bytes;
-      if (total) onProgress(Math.min(1, done / total));
+      if (total) onProgress(Math.min(1, done / total), done, total);
     }),
   );
   onProgress(1);

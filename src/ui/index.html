@@ -14,6 +14,14 @@
   <p id="version"></p>
 </header>
 
+<section id="loading" class="loading" hidden aria-labelledby="loading-title">
+  <h2 id="loading-title"></h2>
+  <p class="percent" id="loading-percent">0 %</p>
+  <div class="blocks" id="blocks" role="progressbar" aria-labelledby="loading-title" aria-valuemin="0" aria-valuemax="100"></div>
+  <p class="step" id="loading-step" role="status"></p>
+  <p class="detail" id="loading-detail"></p>
+</section>
+
 <main>
   <section class="hero">
     <h1>Astralite</h1>
@@ -39,10 +47,6 @@
 
   <div class="launch">
     <button id="play" class="play">Jouer</button>
-    <div id="progress" class="progress" hidden>
-      <div class="track"><div id="bar"></div></div>
-      <p id="progress-label" role="status"></p>
-    </div>
   </div>
 </footer>
 

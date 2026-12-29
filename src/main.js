@@ -27,6 +27,8 @@ let window;
 let pack;
 let settings = { variant: null, ramGb: {} };
 let busy = false;
+let played = false; // « Jouer » a servi depuis l'ouverture : on ne redémarre plus sans demander
+let normalBounds = null;
 
 const send = (channel, data) => {
   if (window && !window.isDestroyed()) window.webContents.send(channel, data);
@@ -69,7 +71,8 @@ function findVariant(id) {
 async function play(variantId) {
   if (busy) throw new Error('Une préparation est déjà en cours.');
   busy = true;
-  const report = (label, fraction) => send('progress', { label, fraction });
+  played = true;
+  const report = (label, fraction, done, total) => send('progress', { label, fraction, done, total });
   try {
     report('Recherche du launcher officiel', 0);
     const launcher = await official.findLauncher();
@@ -78,7 +81,7 @@ async function play(variantId) {
     const variant = findVariant(variantId);
     const gameDir = path.join(root, 'instances', variant.id);
     const versionId = await installForge(root, minecraftDir, pack, report);
-    await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f) => report('Téléchargement des mods', 0.4 + 0.58 * f) });
+    await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f, done, total) => report('Téléchargement des mods', 0.4 + 0.58 * f, done, total) });
     await official.saveServer(gameDir, pack.server);
     report('Création du profil', 0.99);
     await official.saveProfile({ minecraftDir, gameDir, versionId, ramGb: ramFor(variant), label: variant.name, icon: await profileIcon() });
@@ -96,7 +99,26 @@ async function profileIcon() {
   return `data:image/png;base64,${image.toString('base64')}`;
 }
 
+/** Petite fenêtre centrée pendant un téléchargement, puis retour à la taille d'avant. */
+async function compact(on) {
+  if (on && !normalBounds) {
+    const maximized = window.isMaximized();
+    if (maximized) window.unmaximize();
+    normalBounds = { ...window.getBounds(), maximized };
+    window.setMinimumSize(560, 380);
+    window.setSize(560, 380);
+    window.center();
+  } else if (!on && normalBounds) {
+    const { maximized, ...bounds } = normalBounds;
+    normalBounds = null;
+    window.setBounds(bounds);
+    window.setMinimumSize(940, 600);
+    if (maximized) window.maximize();
+  }
+}
+
 const handlers = {
+  compact: async (on) => compact(Boolean(on)),
   state: async () => publicState(),
   selectVariant: async (id) => {
     settings.variant = findVariant(id).id;
@@ -136,8 +158,27 @@ for (const [name, handler] of Object.entries(handlers)) {
 function checkForUpdates() {
   if (!app.isPackaged || !config.githubRepo) return;
   const { autoUpdater } = require('electron-updater');
-  autoUpdater.on('update-downloaded', ({ version }) => send('update', { version }));
-  autoUpdater.on('error', (error) => console.error('mise à jour', error.message));
+  let version;
+  // Une version dont l'installation automatique a déjà été tentée est seulement proposée, pour ne pas boucler.
+  const automatic = () => !played && settings.updateTried !== version;
+  autoUpdater.on('update-available', (info) => {
+    version = info.version;
+    if (automatic()) send('update', { phase: 'download', version, fraction: 0 });
+  });
+  autoUpdater.on('download-progress', (p) => {
+    if (automatic()) send('update', { phase: 'download', version, fraction: p.percent / 100, done: p.transferred, total: p.total });
+  });
+  autoUpdater.on('update-downloaded', async () => {
+    if (!automatic()) return send('update', { phase: 'ready', version });
+    send('update', { phase: 'install', version });
+    settings.updateTried = version;
+    await saveSettings().catch(() => {});
+    setTimeout(() => autoUpdater.quitAndInstall(true, true), 2000);
+  });
+  autoUpdater.on('error', (error) => {
+    console.error('mise à jour', error.message);
+    send('update', { phase: 'error', version });
+  });
   autoUpdater.checkForUpdates().catch(() => {});
   ipcMain.handle('installUpdate', () => {
     autoUpdater.quitAndInstall();

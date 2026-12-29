@@ -106,7 +106,7 @@ async function syncPack({ pack, variant, gameDir, sources, onProgress = () => {}
   await pool(todo, 8, async (entry) => {
     const source = await obtain(entry.file, sources, (bytes) => {
       done += bytes;
-      if (total) onProgress(Math.min(1, done / total));
+      if (total) onProgress(Math.min(1, done / total), done, total);
     });
     ready.push({ ...entry, source });
   });

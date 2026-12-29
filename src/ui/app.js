@@ -57,7 +57,6 @@ function renderRam() {
 function renderPlay() {
   $('play').disabled = preparing;
   $('play').textContent = preparing ? 'Préparation…' : 'Jouer';
-  $('progress').hidden = !preparing;
   $('ram').disabled = preparing;
   document.querySelectorAll('.variant input').forEach((input) => (input.disabled = preparing));
 }
@@ -105,22 +104,82 @@ $('play').addEventListener('click', guard(async () => {
   $('notice').hidden = true;
   preparing = true;
   renderPlay();
+  // Le panneau n'apparaît que si la préparation dure : un jeu déjà à jour ne fait pas clignoter la fenêtre.
+  const waiting = setTimeout(() => showLoading(), 1200);
   try {
     await launcher.play(state.variant);
     notify("Le launcher officiel s'ouvre. Choisis le profil « Astralite » à côté du bouton Jouer, puis lance le jeu.");
   } finally {
+    clearTimeout(waiting);
+    await hideLoading();
     preparing = false;
     renderPlay();
   }
 }));
 
-launcher.on('progress', ({ label, fraction }) => {
-  $('bar').style.width = `${Math.round(fraction * 100)}%`;
-  $('progress-label').textContent = `${label}, ${Math.round(fraction * 100)} %`;
+// Panneau de téléchargement, commun à l'installation du jeu et à la mise à jour du launcher.
+const loading = { title: 'Préparation du jeu', step: '', fraction: 0, done: 0, total: 0 };
+let sample; // début de l'étape en cours, pour estimer le temps restant
+
+function remaining({ step, done, total }) {
+  if (!total || done >= total) return '';
+  if (sample?.step !== step || sample.total !== total) sample = { step, total, done, at: Date.now() };
+  const mo = (bytes) => Math.round(bytes / 2 ** 20);
+  const size = `${mo(done)} Mo sur ${mo(total)} Mo`;
+  const seconds = (Date.now() - sample.at) / 1000;
+  if (seconds < 2 || done <= sample.done) return size;
+  const left = ((total - done) * seconds) / (done - sample.done);
+  return `${size}, encore ${left < 90 ? `${Math.max(5, Math.ceil(left / 5) * 5)} secondes` : `${Math.ceil(left / 60)} minutes`} environ`;
+}
+
+function renderLoading() {
+  if (!$('blocks').children.length) $('blocks').append(...Array.from({ length: 20 }, () => document.createElement('i')));
+  const percent = Math.floor(loading.fraction * 100);
+  $('loading-title').textContent = loading.title;
+  $('loading-percent').textContent = `${percent} %`;
+  $('blocks').setAttribute('aria-valuenow', percent);
+  [...$('blocks').children].forEach((block, i) => block.classList.toggle('posed', i < Math.floor(percent / 5)));
+  $('loading-step').textContent = loading.step;
+  $('loading-detail').textContent = remaining(loading);
+}
+
+function showLoading() {
+  if (!$('loading').hidden) return;
+  document.body.classList.add('busy');
+  $('loading').hidden = false;
+  renderLoading();
+  launcher.compact(true).catch(() => {});
+}
+
+async function hideLoading() {
+  Object.assign(loading, { title: 'Préparation du jeu', step: '', fraction: 0, done: 0, total: 0 });
+  if ($('loading').hidden) return;
+  $('loading').hidden = true;
+  document.body.classList.remove('busy');
+  await launcher.compact(false).catch(() => {});
+}
+
+launcher.on('progress', ({ label, fraction, done, total }) => {
+  Object.assign(loading, { step: label, fraction, done, total });
+  renderLoading();
 });
-launcher.on('update', ({ version }) => {
-  notify(`La version ${version} du launcher est prête.`, { label: 'Redémarrer et installer', run: guard(() => launcher.installUpdate()) });
-});
+
+launcher.on('update', guard(async ({ phase, version, fraction, done, total }) => {
+  const offer = () => notify(`La version ${version} du launcher est prête.`, { label: 'Redémarrer et installer', run: guard(() => launcher.installUpdate()) });
+  if (phase === 'ready') return offer();
+  if (preparing) return;
+  if (phase === 'error') {
+    if ($('loading').hidden) return;
+    await hideLoading();
+    return notify("La mise à jour n'a pas abouti. Elle sera réessayée au prochain démarrage.");
+  }
+  Object.assign(loading, phase === 'install'
+    ? { step: 'Installation, le launcher va redémarrer', fraction: 1, done: 0, total: 0 }
+    : { step: 'Téléchargement de la nouvelle version', fraction, done, total });
+  loading.title = `Mise à jour ${version}`;
+  showLoading();
+  renderLoading();
+}));
 
 guard(async () => {
   state = await launcher.state();
