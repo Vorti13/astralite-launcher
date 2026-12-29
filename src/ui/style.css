@@ -1,14 +1,11 @@
-/* Couleurs relevées dans les textures du mod Astralite : bloc d'astralite, cristal et pierre astrale. */
+/* Couleurs d'un ciel étoilé : nuit indigo, lavande et cyan pâle. */
 :root {
-  --nuit: #14112b;
-  --socle: #1e1942;
-  --bord: #3b2f86;
-  --astralite: #7a5fe6;
-  --reflet: #a999ff;
-  --cristal: #7af0ff;
-  --neige: #f3f5ff;
-  --brume: #b9b6dc;
-  --pixel: 4px;
+  --nuit: #12102a;
+  --lavande: #b7a6ff;
+  --violet: #7458ea;
+  --cyan: #8fe9ff;
+  --neige: #f6f5ff;
+  --brume: #cfcbea;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -18,95 +15,124 @@ html, body { height: 100%; }
 body {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  background: var(--nuit);
   color: var(--neige);
   font: 15px/1.5 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
   user-select: none;
   overflow: hidden;
+  /* L'image occupe toute la fenêtre et se fond dans la nuit vers le bas : aucun bord visible. */
+  background:
+    linear-gradient(to top, rgb(18 16 42 / .97) 0, rgb(18 16 42 / .9) 150px, rgb(18 16 42 / .3) 250px, transparent 340px),
+    radial-gradient(620px 330px at 160px calc(100% - 230px), rgb(18 16 42 / .88) 25%, transparent),
+    linear-gradient(100deg, rgb(24 18 66 / .6) 0, rgb(24 18 66 / .2) 34%, transparent 50%),
+    linear-gradient(to bottom, rgb(18 16 42 / .5), transparent 90px),
+    url(fond.webp) 50% 25% / cover var(--nuit);
 }
 
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; }
 button:disabled { cursor: default; }
-:focus-visible { outline: 3px solid var(--cristal); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 h1, h2, .play, .variant strong { font-family: 'Segoe UI Variable Display', 'Segoe UI', sans-serif; }
 
 header {
   -webkit-app-region: drag;
   height: 40px;
-  padding: 0 150px 0 32px;
+  padding: 0 150px 0 40px;
   display: flex;
   align-items: center;
-  background: var(--nuit);
   color: var(--brume);
   font-size: 13px;
 }
 
-.quiet { background: var(--socle); padding: 4px 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--bord); }
-.quiet:hover { background: var(--bord); }
-.link { background: none; padding: 0; color: var(--reflet); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.quiet { background: rgb(183 166 255 / .2); padding: 6px 14px; border-radius: 10px; }
+.quiet:hover { background: rgb(183 166 255 / .34); }
+.link { background: none; padding: 0; color: var(--lavande); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
 .link:hover { color: var(--neige); }
 
-main { background: url(fond.jpg) center / cover; padding: 28px 32px; min-height: 0; display: flex; }
-.hero { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-height: 0; width: 100%; }
-.brand { display: flex; align-items: center; gap: 18px; }
-.brand img { image-rendering: pixelated; }
-h1 { font-size: 60px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: var(--nuit); }
-.server { background: var(--nuit); padding: 5px 12px; border-radius: 3px; display: flex; align-items: center; gap: 9px; font-size: 14px; }
-.server::before { content: ''; width: 8px; height: 8px; background: var(--brume); }
-.server.online::before { background: #5fe39a; }
-.server.offline::before { background: #ff7d7d; }
+main { padding: 24px 40px 20px; min-height: 0; display: flex; }
+.hero { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 0; width: 100%; }
+h1 {
+  font-size: 76px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  margin-left: -4px;
+  background: linear-gradient(100deg, #fff 10%, #d3c8ff 48%, var(--cyan) 95%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 5px rgb(18 16 42 / .55)) drop-shadow(0 0 22px rgb(150 125 255 / .75));
+}
+.server { display: flex; align-items: center; gap: 10px; font-size: 15px; text-shadow: 0 1px 4px var(--nuit); }
+.server::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--lavande); }
+.server.online::before { background: #6cf0a8; }
+.server.offline::before { background: #ff8c8c; }
 
-.news { margin-top: auto; width: min(460px, 100%); max-height: 210px; overflow-y: auto; background: var(--nuit); padding: 16px 18px; border-radius: 3px; }
-.news h2 { font-size: 16px; margin-bottom: 8px; }
-.news article + article { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bord); }
-.news h3 { font-size: 15px; font-weight: 600; }
-.news time { color: var(--brume); font-size: 13px; }
-.news p { color: var(--brume); font-size: 14px; }
+.news { margin-top: auto; width: min(440px, 100%); max-height: 200px; overflow-y: auto; padding-right: 12px; text-shadow: 0 1px 5px var(--nuit); }
+.news h2 { font-size: 14px; font-weight: 600; color: var(--lavande); margin-bottom: 6px; }
+.news article + article { margin-top: 14px; }
+.news h3 { font-size: 16px; font-weight: 600; }
+.news time { color: #e2dff5; font-size: 13px; }
+.news p { color: #e2dff5; font-size: 14px; }
 
 footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px 230px;
-  gap: 28px;
+  gap: 32px;
   align-items: center;
-  padding: 20px 32px 24px;
-  background: var(--nuit);
+  padding: 8px 40px 28px;
 }
 
 fieldset { border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; font-size: 14px; color: var(--brume); }
-.variant { display: flex; gap: 12px; padding: 12px; background: var(--socle); cursor: pointer; box-shadow: inset 0 0 0 1px var(--bord); border-radius: 3px; }
-.variant:hover { background: #292255; }
-.variant img { image-rendering: pixelated; width: 32px; height: 32px; flex: none; }
+.variant { display: flex; gap: 12px; padding: 14px; cursor: pointer; border-radius: 16px; background: none; transition: background .2s; }
+.variant:hover { background: rgb(150 130 255 / .17); }
+.variant img { width: 32px; height: 32px; flex: none; opacity: .65; }
 .variant input { position: absolute; opacity: 0; }
-.variant strong { display: block; font-size: 17px; line-height: 1.2; }
+.variant strong { display: block; font-size: 17px; line-height: 1.2; font-weight: 600; }
 .variant span { display: block; font-size: 13px; line-height: 1.4; color: var(--brume); margin-top: 3px; }
-.variant:has(:checked) { background: #35298a; box-shadow: inset 0 0 0 2px var(--cristal); }
-.variant:has(:checked) span { color: #dcd8ff; }
-.variant:has(:focus-visible) { outline: 3px solid var(--cristal); outline-offset: 3px; }
+.variant:has(:checked) { background: linear-gradient(120deg, rgb(116 88 234 / .85), rgb(84 92 214 / .6)); }
+.variant:has(:checked) img { opacity: 1; }
+.variant:has(:checked) span { color: #ebe8ff; }
+.variant:has(:focus-visible) { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
 .ram label { display: flex; justify-content: space-between; font-size: 14px; }
 .ram output { font-weight: 600; font-variant-numeric: tabular-nums; }
-.ram input { width: 100%; accent-color: var(--astralite); margin: 8px 0 4px; }
-.ram p { font-size: 13px; color: var(--brume); margin-bottom: 6px; }
+.ram input { appearance: none; width: 100%; height: 6px; border-radius: 3px; margin: 14px 0 10px; background: linear-gradient(90deg, var(--violet), var(--cyan)); }
+.ram input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px var(--lavande); cursor: grab; }
+.ram input:disabled { opacity: .45; }
+.ram p { font-size: 13px; color: var(--brume); margin-bottom: 4px; }
 
-/* Le bouton reprend le biseau en pixels du bloc d'astralite. */
 .play {
   width: 100%;
-  height: 74px;
-  font-size: 28px;
-  font-weight: 700;
-  background: var(--astralite);
-  box-shadow: inset var(--pixel) var(--pixel) 0 var(--reflet), inset calc(var(--pixel) * -1) calc(var(--pixel) * -1) 0 #46349f;
+  height: 72px;
+  border-radius: 20px;
+  font-size: 27px;
+  font-weight: 600;
+  background: linear-gradient(115deg, #8a63f2, #6656e6 55%, #3f7fd6);
+  box-shadow: 0 6px 30px rgb(122 95 230 / .5);
+  transition: box-shadow .25s, filter .25s;
 }
-.play:hover:not(:disabled) { background: #8a71f0; }
-.play:active:not(:disabled) { box-shadow: inset var(--pixel) var(--pixel) 0 #46349f, inset calc(var(--pixel) * -1) calc(var(--pixel) * -1) 0 var(--reflet); }
-.play:disabled { background: var(--bord); color: var(--brume); box-shadow: none; font-size: 20px; }
+.play:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 6px 42px rgb(143 150 255 / .8); }
+.play:active:not(:disabled) { filter: brightness(.94); }
+.play:disabled { background: rgb(150 130 255 / .18); color: var(--brume); box-shadow: none; font-size: 20px; }
 .progress { margin-top: 10px; }
-.track { height: 8px; background: var(--socle); }
-#bar { height: 100%; width: 0; background: var(--cristal); }
+.track { height: 6px; border-radius: 3px; overflow: hidden; background: rgb(150 130 255 / .2); }
+#bar { height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--lavande), var(--cyan)); }
 .progress p { font-size: 13px; color: var(--brume); margin-top: 4px; }
 
-.notice { position: fixed; top: 52px; right: 32px; width: 400px; max-width: calc(100% - 64px); padding: 14px 16px; background: var(--nuit); border-radius: 3px; box-shadow: 0 0 0 2px var(--reflet); display: flex; flex-wrap: wrap; gap: 10px; }
+.notice { position: fixed; top: 52px; right: 40px; width: 400px; max-width: calc(100% - 80px); padding: 18px 20px; border-radius: 18px; background: rgb(24 20 54 / .92); box-shadow: 0 12px 40px rgb(10 8 30 / .5); display: flex; flex-wrap: wrap; gap: 10px; }
 .notice p { flex: 1 0 100%; overflow-wrap: anywhere; max-height: 200px; overflow-y: auto; user-select: text; }
 
+/* Quelques étoiles à quatre branches qui scintillent dans le ciel. */
+.etoiles { position: fixed; inset: 0; pointer-events: none; }
+.etoiles i { position: absolute; width: var(--t); height: var(--t); background: #fff; clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); opacity: .25; animation: scintille 5s ease-in-out var(--d) infinite; }
+.etoiles i:nth-child(1) { left: 37%; top: 9%; --t: 20px; --d: 0s; }
+.etoiles i:nth-child(2) { left: 28%; top: 31%; --t: 12px; --d: -1.500s; }
+.etoiles i:nth-child(3) { left: 58%; top: 12%; --t: 14px; --d: -3s; }
+.etoiles i:nth-child(4) { left: 70%; top: 7%; --t: 10px; --d: -2.200s; }
+.etoiles i:nth-child(5) { left: 88%; top: 17%; --t: 18px; --d: -4s; }
+.etoiles i:nth-child(6) { left: 3%; top: 30%; --t: 10px; --d: -.7s; }
+.etoiles i:nth-child(7) { left: 76%; top: 24%; --t: 12px; --d: -3.600s; }
+@keyframes scintille { 50% { opacity: .95; } }
+.calme .etoiles i { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .etoiles i { animation: none; } }

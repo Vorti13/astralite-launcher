@@ -152,7 +152,7 @@ function createWindow() {
     minWidth: 940,
     minHeight: 600,
     show: false,
-    backgroundColor: '#14112b',
+    backgroundColor: '#12102a',
     title: 'Astralite',
     icon: path.join(__dirname, 'ui', 'logo.png'),
     titleBarStyle: 'hidden',

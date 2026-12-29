@@ -35,7 +35,7 @@ function renderVariants() {
       renderRam();
       await launcher.selectVariant(variant.id);
     }));
-    const image = Object.assign(document.createElement('img'), { src: `${variant.id}.png`, alt: '' });
+    const image = Object.assign(document.createElement('img'), { src: `${variant.id}.svg`, alt: '' });
     image.onerror = () => image.remove();
     const text = document.createElement('div');
     const name = Object.assign(document.createElement('strong'), { textContent: variant.name });
@@ -132,3 +132,7 @@ guard(async () => {
   renderNews();
   setInterval(renderServer, 60000);
 })();
+
+// Les étoiles s'arrêtent dès que la fenêtre n'est plus au premier plan, pour laisser le PC au jeu.
+window.addEventListener('blur', () => document.body.classList.add('calme'));
+window.addEventListener('focus', () => document.body.classList.remove('calme'));
