@@ -3,10 +3,11 @@
 const fsp = require('node:fs/promises');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { fetchJson, downloadMissing, sizeOf } = require('./download');
+const { fetchJson, downloadMissing, sha1File, sizeOf } = require('./download');
 
 const RUNTIMES =
   'https://launchermeta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json';
+const VERSIONS = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const JAVA_COMPONENT = 'java-runtime-gamma'; // Java 17, exigé par Minecraft 1.20.1
 
 const forgeId = (pack) => `${pack.minecraft}-forge-${pack.forge.version}`;
@@ -33,7 +34,7 @@ function run(command, args, cwd) {
     child.stdout.on('data', keep);
     child.stderr.on('data', keep);
     child.on('error', reject);
-    child.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`L'installation de Forge a échoué (code ${code}).\n${tail}`))));
+    child.on('close', (code) => (code === 0 ? resolve() : reject(Object.assign(new Error(`${path.basename(command)} a échoué (code ${code}).`), { output: tail }))));
   });
 }
 
@@ -43,6 +44,25 @@ async function forgeInstaller(cacheDir, pack) {
   const url = `https://maven.minecraftforge.net/net/minecraftforge/forge/${pack.minecraft}-${pack.forge.version}/${name}`;
   await downloadMissing([{ dest, url, sha1: pack.forge.installerSha1 }]);
   return dest;
+}
+
+/** Télécharge un fichier absent, ou dont l'empreinte est mauvaise. */
+async function ensure(file) {
+  if ((await sizeOf(file.dest)) >= 0 && (await sha1File(file.dest)) !== file.sha1) await fsp.rm(file.dest);
+  await downloadMissing([file]);
+}
+
+/**
+ * Place Minecraft dans le dossier avant de lancer l'installateur de Forge.
+ * S'il le télécharge lui-même, il ne le vérifie pas, et garde pour toujours un fichier incomplet.
+ */
+async function installVanilla(dir, minecraft) {
+  const { versions } = await fetchJson(VERSIONS);
+  const { url, sha1 } = versions.find((v) => v.id === minecraft);
+  const base = path.join(dir, 'versions', minecraft, minecraft);
+  await ensure({ dest: `${base}.json`, url, sha1 });
+  const { client } = JSON.parse(await fsp.readFile(`${base}.json`, 'utf8')).downloads;
+  await ensure({ dest: `${base}.jar`, url: client.url, sha1: client.sha1, size: client.size });
 }
 
 /** Copie les fichiers absents ou de taille différente. */
@@ -70,9 +90,24 @@ async function installForge(root, minecraftDir, pack, onStep) {
     onStep('Installation de Forge', 0.2);
     const cache = path.join(root, 'cache');
     const installer = await forgeInstaller(cache, pack);
-    await fsp.mkdir(staging, { recursive: true });
-    await fsp.writeFile(path.join(staging, 'launcher_profiles.json'), '{"profiles":{}}');
-    await run(java, ['-jar', installer, '--installClient', staging], cache);
+    const attempt = async () => {
+      await installVanilla(staging, pack.minecraft);
+      await fsp.writeFile(path.join(staging, 'launcher_profiles.json'), '{"profiles":{}}');
+      await run(java, ['-jar', installer, '--installClient', staging], cache);
+    };
+    try {
+      await attempt();
+    } catch (error) {
+      if (!error.output) throw error;
+      // Un autre fichier est peut-être abîmé : on repart d'un dossier vide, une seule fois.
+      await fsp.rm(staging, { recursive: true, force: true });
+      await attempt().catch(async (second) => {
+        if (!second.output) throw second;
+        const log = path.join(root, 'erreur-forge.txt');
+        await fsp.writeFile(log, second.output);
+        throw new Error(`L'installation de Forge a échoué deux fois. Vérifie ta connexion et qu'il reste au moins 5 Go sur ton disque, puis réessaie. Si ça continue, envoie le fichier ${log}.`);
+      });
+    }
     await fsp.writeFile(marker, '');
   }
   onStep('Installation de Forge', 0.35);
@@ -82,4 +117,4 @@ async function installForge(root, minecraftDir, pack, onStep) {
   return id;
 }
 
-module.exports = { installForge, installJava, forgeInstaller, run, copyTree };
+module.exports = { installForge, installVanilla, installJava, forgeInstaller, run, copyTree };

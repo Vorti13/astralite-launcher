@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const fsp = require('node:fs/promises');
 const os = require('node:os');
 const net = require('node:net');
 const path = require('node:path');
@@ -148,4 +149,26 @@ test('le serveur est ajouté une seule fois, en gardant ceux du joueur', () => {
   assert.ok(both.includes('a.fr') && both.includes('b.fr:25570'));
   assert.equal(both.length, first.length + 1 + 2 + 4 + 2 + 9 + 1 + 2 + 2 + 2 + 10 + 1);
   assert.equal(addServer(both, { name: 'Astralite', address: 'b.fr:25570' }), both);
+});
+test('un Minecraft incomplet ou abîmé est retéléchargé avant Forge', async (t) => {
+  const { installVanilla } = require('../src/core/game');
+  const sha1 = (data) => crypto.createHash('sha1').update(data).digest('hex');
+  const jar = 'contenu du jeu';
+  const json = JSON.stringify({ downloads: { client: { url: 'https://exemple.test/jar', sha1: sha1(jar), size: jar.length } } });
+  const pages = {
+    'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json': JSON.stringify({ versions: [{ id: '1.20.1', url: 'https://exemple.test/json', sha1: sha1(json) }] }),
+    'https://exemple.test/json': json,
+    'https://exemple.test/jar': jar,
+  };
+  t.mock.method(globalThis, 'fetch', async (url) => new Response(pages[url]));
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'astralite-'));
+  const base = path.join(dir, 'versions', '1.20.1', '1.20.1');
+  await fsp.mkdir(path.dirname(base), { recursive: true });
+  for (const damaged of ['contenu', 'contenu du jEU']) {
+    await fsp.writeFile(`${base}.jar`, damaged);
+    await fsp.writeFile(`${base}.json`, '{"down');
+    await installVanilla(dir, '1.20.1');
+    assert.equal(await fsp.readFile(`${base}.jar`, 'utf8'), jar);
+  }
+  await fsp.rm(dir, { recursive: true, force: true });
 });
