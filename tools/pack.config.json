@@ -29,9 +29,10 @@
       "ramGb": 8,
       "defaults": {
         "options.txt": [
-          "version:3465", "lang:fr_fr", "renderDistance:12", "simulationDistance:8", "maxFps:260",
+          "version:3465", "lang:fr_fr", "onboardAccessibility:false", "renderDistance:12", "simulationDistance:8", "maxFps:260",
           "resourcePacks:[\"vanilla\",\"mod_resources\",\"file/Better-Leaves-9.6.zip\",\"file/Faithful 64x - Beta 9.zip\"]"
         ],
+        "config/supplementaries-client.toml": ["[general]", "\tno_amendments_screen = true"],
         "config/oculus.properties": ["shaderPack=Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip", "enableShaders=true", "maxShadowRenderDistance=32"]
       }
     },
@@ -43,8 +44,9 @@
       "ramGb": 5,
       "defaults": {
         "options.txt": [
-          "version:3465", "lang:fr_fr", "renderDistance:8", "simulationDistance:6", "maxFps:120", "graphicsMode:0", "particles:1"
-        ]
+          "version:3465", "lang:fr_fr", "onboardAccessibility:false", "renderDistance:8", "simulationDistance:6", "maxFps:120", "graphicsMode:0", "particles:1"
+        ],
+        "config/supplementaries-client.toml": ["[general]", "\tno_amendments_screen = true"]
       }
     }
   ]

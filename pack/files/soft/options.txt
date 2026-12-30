@@ -1,5 +1,6 @@
 version:3465
 lang:fr_fr
+onboardAccessibility:false
 renderDistance:8
 simulationDistance:6
 maxFps:120

@@ -998,8 +998,19 @@
   {
    "path": "options.txt",
    "src": "files/detaillee/options.txt",
-   "sha1": "5e50b343c3da3891e017c7d4ede44578f75dc14e",
-   "size": 178,
+   "sha1": "8217c616d516e6a3eb6080743446ba006671d785",
+   "size": 205,
+   "policy": "once",
+   "variants": [
+    "detaillee"
+   ],
+   "server": false
+  },
+  {
+   "path": "config/supplementaries-client.toml",
+   "src": "files/detaillee/config/supplementaries-client.toml",
+   "sha1": "87a04b2a8b6f35f62a6b4eff4927c4afee5dc62f",
+   "size": 39,
    "policy": "once",
    "variants": [
     "detaillee"
@@ -1020,8 +1031,19 @@
   {
    "path": "options.txt",
    "src": "files/soft/options.txt",
-   "sha1": "7f07984deb79241f694b0987e4c1913586388228",
-   "size": 100,
+   "sha1": "3c79e2509f554ba11965f5a0c33437fe9192855b",
+   "size": 127,
+   "policy": "once",
+   "variants": [
+    "soft"
+   ],
+   "server": false
+  },
+  {
+   "path": "config/supplementaries-client.toml",
+   "src": "files/soft/config/supplementaries-client.toml",
+   "sha1": "87a04b2a8b6f35f62a6b4eff4927c4afee5dc62f",
+   "size": 39,
    "policy": "once",
    "variants": [
     "soft"
