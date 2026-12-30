@@ -1,5 +1,5 @@
 'use strict';
-// Installation de Forge. Minecraft lui-même est téléchargé et lancé par le launcher officiel.
+// Installation de Java et de Forge.
 const fsp = require('node:fs/promises');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
@@ -76,11 +76,8 @@ async function copyTree(from, to) {
   }
 }
 
-/**
- * Installe Forge dans notre dossier, puis le copie dans .minecraft.
- * L'installateur de Forge ne travaille pas directement dans .minecraft : il y modifierait les profils du joueur.
- */
-async function installForge(root, minecraftDir, pack, onStep) {
+/** Installe Forge dans notre dossier, jamais directement dans .minecraft : son installateur y modifierait les profils du joueur. */
+async function stageForge(root, pack, onStep) {
   const id = forgeId(pack);
   const staging = path.join(root, 'forge', id);
   const marker = path.join(staging, '.complet');
@@ -111,10 +108,16 @@ async function installForge(root, minecraftDir, pack, onStep) {
     await fsp.writeFile(marker, '');
   }
   onStep('Installation de Forge', 0.35);
+  return { id, dir: staging };
+}
+
+/** Installe Forge, puis le copie dans .minecraft pour le launcher officiel. */
+async function installForge(root, minecraftDir, pack, onStep) {
+  const { id, dir: staging } = await stageForge(root, pack, onStep);
   await copyTree(path.join(staging, 'libraries'), path.join(minecraftDir, 'libraries'));
   const version = path.join('versions', id);
   await copyTree(path.join(staging, version), path.join(minecraftDir, version));
   return id;
 }
 
-module.exports = { installForge, installVanilla, installJava, forgeInstaller, run, copyTree };
+module.exports = { installForge, stageForge, installVanilla, installJava, forgeInstaller, run, copyTree };

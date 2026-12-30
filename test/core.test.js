@@ -172,3 +172,35 @@ test('un Minecraft incomplet ou abîmé est retéléchargé avant Forge', async 
   }
   await fsp.rm(dir, { recursive: true, force: true });
 });
+
+test('règles de Minecraft et noms de bibliothèques', () => {
+  const { allowed, libraryKey } = require('../src/core/launch');
+  assert.equal(allowed([{ action: 'allow', os: { name: 'osx' } }]), false);
+  assert.equal(allowed([{ action: 'allow' }, { action: 'disallow', os: { name: 'osx' } }]), true);
+  assert.equal(allowed([{ action: 'allow', features: { is_demo_user: true } }]), false);
+  assert.notEqual(libraryKey('org.lwjgl:lwjgl:3.3.1'), libraryKey('org.lwjgl:lwjgl:3.3.1:natives-windows'));
+});
+
+test('connexion : jeu possédé, jeu non possédé, launcher non autorisé', async (t) => {
+  const { minecraftSession } = require('../src/core/auth');
+  const reply = (status, data = {}) => new Response(JSON.stringify(data), { status });
+  let login = 200;
+  let profile = 200;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.includes('user.auth')) return reply(200, { Token: 'x' });
+    if (url.includes('xsts')) return reply(200, { Token: 'y', DisplayClaims: { xui: [{ uhs: 'h' }] } });
+    if (url.includes('login_with_xbox')) return reply(login, { access_token: 'jeton', expires_in: 86400 });
+    return reply(profile, { id: 'abc', name: 'Joueur' });
+  });
+  assert.equal((await minecraftSession('client', 'ms')).name, 'Joueur');
+  profile = 404;
+  await assert.rejects(minecraftSession('client', 'ms'), /ne possède pas/);
+  login = 403;
+  await assert.rejects(minecraftSession('client', 'ms'), /pas encore autorisé/);
+});
+
+test('chaque photo des actualités est bien livrée avec le pack', () => {
+  const pack = path.join(__dirname, '..', 'pack');
+  const news = JSON.parse(fs.readFileSync(path.join(pack, 'news.json'), 'utf8'));
+  for (const { items = [] } of news) for (const { image } of items) assert.ok(fs.existsSync(path.join(pack, image)), image);
+});

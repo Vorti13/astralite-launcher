@@ -1,7 +1,23 @@
 [
   {
+    "title": "Nouveau menu et Astralite 2.2.0",
+    "date": "2026-12-30",
+    "text": "Le jeu a un nouveau menu, le sapin astral et le bloc d'astralite sont redessinés, et les Monts Astraux sont beaucoup plus rares.",
+    "items": [
+      { "name": "Astralite Menu", "text": "Nouveau mod : menu et écran de démarrage Astralite", "image": "news/menu.jpg" },
+      { "name": "Sapin astral", "text": "Bûches, planches, feuilles et pousses redessinées", "image": "news/sapin-astral.png" },
+      { "name": "Bloc d'astralite", "text": "Nouvelle texture", "image": "news/bloc-astralite.png" }
+    ]
+  },
+  {
     "title": "Bienvenue sur Astralite",
     "date": "2026-12-29",
-    "text": "Choisis la version Détaillée ou Soft selon ton PC : les deux jouent ensemble sur le même serveur."
+    "text": "Choisis la version Détaillée ou Soft selon ton PC : les deux jouent ensemble sur le même serveur.",
+    "items": [
+      { "name": "Aubelame", "text": "Maintiens le clic droit puis relâche : plus c'est long, plus c'est fort", "image": "news/aubelame.png" },
+      { "name": "Épée en astralite", "text": "Clic droit : rayon astral", "image": "news/epee-astralite.png" },
+      { "name": "Armure en astralite", "text": "Casque, plastron, jambières et bottes", "image": "news/plastron-astralite.png" },
+      { "name": "Éclat de cristal astral", "text": "Quatre éclats font un bloc de cristal astral", "image": "news/eclat-cristal.png" }
+    ]
   }
 ]

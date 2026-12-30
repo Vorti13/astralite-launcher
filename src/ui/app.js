@@ -35,13 +35,9 @@ function renderVariants() {
       renderRam();
       await launcher.selectVariant(variant.id);
     }));
-    const image = Object.assign(document.createElement('img'), { src: `${variant.id}.svg`, alt: '' });
-    image.onerror = () => image.remove();
-    const text = document.createElement('div');
     const name = Object.assign(document.createElement('strong'), { textContent: variant.name });
     const description = Object.assign(document.createElement('span'), { textContent: variant.description });
-    text.append(name, description);
-    label.append(input, image, text);
+    label.append(input, name, description);
     $('variants').append(label);
   }
 }
@@ -50,13 +46,25 @@ function renderRam() {
   const variant = selected();
   $('ram').max = state.maxRamGb;
   $('ram').value = variant.ramGb;
-  $('ram-value').textContent = `${variant.ramGb} Go`;
-  $('ram-hint').textContent = `Conseillé : ${variant.defaultRamGb} Go. Ton PC a ${state.totalRamGb} Go.`;
+  $('ram-hint').textContent = `${variant.defaultRamGb} Go conseillés pour ${variant.name}, ton PC en a ${state.totalRamGb}`;
+  showRam();
+}
+
+function showRam() {
+  $('ram-value').textContent = `${$('ram').value} Go`;
+  fillSlider($('ram'));
+}
+
+function fillSlider(slider) {
+  slider.style.setProperty('--rempli', `${((slider.value - slider.min) / (slider.max - slider.min)) * 100}%`);
 }
 
 function renderPlay() {
-  $('play').disabled = preparing;
-  $('play').textContent = preparing ? 'Préparation…' : 'Jouer';
+  $('play').disabled = preparing || state.playing;
+  $('play').textContent = preparing ? 'Préparation…' : state.playing ? 'Jeu en cours' : 'Jouer';
+  $('account').hidden = !state.direct;
+  $('account-name').textContent = state.account ? `Connecté : ${state.account.name}` : 'Connexion à Microsoft au premier lancement';
+  $('logout').hidden = !state.account || preparing;
   $('ram').disabled = preparing;
   document.querySelectorAll('.variant input').forEach((input) => (input.disabled = preparing));
 }
@@ -73,46 +81,82 @@ async function renderServer() {
   line.textContent = status.online ? `Serveur en ligne, ${status.players} ${players} sur ${status.max}` : 'Serveur hors ligne';
 }
 
+// La dernière nouvelle tient sur une ligne de l'accueil ; elle et le bouton « i » ouvrent la fenêtre complète.
 async function renderNews() {
   const news = await launcher.news().catch(() => []);
-  $('news').replaceChildren(
-    ...news.map(({ title, date, text }) => {
-      const article = document.createElement('article');
-      const time = Object.assign(document.createElement('time'), { dateTime: date });
-      time.textContent = new Date(`${date}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-      article.append(
-        Object.assign(document.createElement('h3'), { textContent: title }),
-        time,
-        Object.assign(document.createElement('p'), { textContent: text }),
-      );
-      return article;
-    }),
-  );
-  if (!news.length) $('news').textContent = 'Rien de nouveau pour le moment.';
+  const make = (tag, props, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+  const day = ({ date }) => make('time', { dateTime: date }, new Date(`${date}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }));
+  const item = ({ name, text, image }) => make('li', {}, make('img', { src: image, alt: '' }), make('p', {}, make('strong', {}, name), text));
+  $('news-list').replaceChildren(...news.map((entry) => make('article', {},
+    make('h3', {}, entry.title), day(entry), make('p', {}, entry.text), make('ul', {}, ...entry.items.map(item)))));
+  if (!news.length) $('news-list').textContent = 'Rien de nouveau pour le moment';
+  $('news-line').hidden = !news.length;
+  if (news.length) $('news-line').replaceChildren(make('span', {}, news[0].title), day(news[0]));
 }
 
-$('ram').addEventListener('input', () => ($('ram-value').textContent = `${$('ram').value} Go`));
+$('ram').addEventListener('input', showRam);
 $('ram').addEventListener('change', guard(async () => {
   selected().ramGb = Number($('ram').value);
   await launcher.setRam(state.variant, $('ram').value);
 }));
 
+function showSound() {
+  const percent = Number($('son').value);
+  $('son-value').textContent = percent ? `${percent} %` : 'Coupé';
+  fillSlider($('son'));
+  $('fond').volume = (percent / 100) ** 2; // l'oreille n'entend pas en ligne droite : au carré, 50 % sonne comme la moitié
+  $('fond').muted = !percent;
+}
+$('son').value = localStorage.getItem('son') ?? 50;
+$('son').addEventListener('input', () => {
+  localStorage.setItem('son', $('son').value);
+  showSound();
+});
+showSound();
+
 $('folder').addEventListener('click', guard(() => launcher.openFolder(state.variant)));
 $('notice-close').addEventListener('click', () => ($('notice').hidden = true));
 
+async function login() {
+  $('play').disabled = true;
+  try {
+    const next = await launcher.login();
+    if (next) state = next;
+  } finally {
+    if ($('login-dialog').open) $('login-dialog').close();
+    renderPlay();
+  }
+}
+
+$('login-cancel').addEventListener('click', () => $('login-dialog').close());
+$('login-dialog').addEventListener('close', () => launcher.cancelLogin());
+$('logout').addEventListener('click', guard(async () => {
+  state = await launcher.logout();
+  renderPlay();
+}));
+
 $('play').addEventListener('click', guard(async () => {
   $('notice').hidden = true;
+  if (state.direct && !state.account) {
+    await login();
+    if (!state.account) return;
+  }
   preparing = true;
   renderPlay();
   // Le panneau n'apparaît que si la préparation dure : un jeu déjà à jour ne fait pas clignoter la fenêtre.
   const waiting = setTimeout(() => showLoading(), 1200);
   try {
     await launcher.play(state.variant);
-    notify("Le launcher officiel s'ouvre. Choisis le profil « Astralite » à côté du bouton Jouer, puis lance le jeu.");
+    if (!state.direct) notify("Le launcher officiel s'ouvre. Choisis le profil « Astralite » à côté du bouton Jouer, puis lance le jeu.");
   } finally {
     clearTimeout(waiting);
     await hideLoading();
     preparing = false;
+    state = await launcher.state(); // la session a pu expirer pendant la préparation
     renderPlay();
   }
 }));
@@ -146,6 +190,8 @@ function renderLoading() {
 function showLoading() {
   if (!$('loading').hidden) return;
   document.body.classList.add('busy');
+  $('settings').hidePopover();
+  $('news').hidePopover();
   $('loading').hidden = false;
   renderLoading();
   launcher.compact(true).catch(() => {});
@@ -162,6 +208,22 @@ async function hideLoading() {
 launcher.on('progress', ({ label, fraction, done, total }) => {
   Object.assign(loading, { step: label, fraction, done, total });
   renderLoading();
+});
+
+launcher.on('login-code', ({ code }) => {
+  $('login-code').textContent = code;
+  if (!$('login-dialog').open) $('login-dialog').showModal();
+});
+
+launcher.on('game', ({ playing, crashed }) => {
+  state.playing = playing;
+  renderPlay();
+  if (crashed) {
+    notify("Minecraft s'est fermé à cause d'une erreur. Le journal aide à trouver la cause.", {
+      label: 'Ouvrir le journal',
+      run: guard(() => launcher.openFolder('logs')),
+    });
+  }
 });
 
 launcher.on('update', guard(async ({ phase, version, fraction, done, total }) => {
@@ -192,11 +254,10 @@ guard(async () => {
   setInterval(renderServer, 60000);
 })();
 
-// La vidéo et les étoiles s'arrêtent dès que la fenêtre n'est plus au premier plan, pour laisser le PC au jeu.
+// La vidéo, son compris, s'arrête dès que la fenêtre n'est plus au premier plan, pour laisser le PC au jeu.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 function animate() {
   const moving = document.hasFocus() && !reduced.matches;
-  document.body.classList.toggle('calme', !moving);
   if (moving) $('fond').play().catch(() => {});
   else $('fond').pause();
 }
