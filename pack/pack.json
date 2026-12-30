@@ -312,10 +312,10 @@
    "server": true
   },
   {
-   "path": "mods/astralite-1.20.1-2.1.2.jar",
-   "src": "files/commun/mods/astralite-1.20.1-2.1.2.jar",
-   "sha1": "15a7f6109305c444caa62e72fa016668a06f7034",
-   "size": 658955,
+   "path": "mods/astralite-1.20.1-2.2.0.jar",
+   "src": "files/commun/mods/astralite-1.20.1-2.2.0.jar",
+   "sha1": "a6985bbee5cd0917db6ef8a18b9c6eb999ad07ef",
+   "size": 658965,
    "policy": "sync",
    "variants": [
     "detaillee",
