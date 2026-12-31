@@ -62,11 +62,41 @@ function fillSlider(slider) {
 function renderPlay() {
   $('play').disabled = preparing || state.playing;
   $('play').textContent = preparing ? 'Préparation…' : state.playing ? 'Jeu en cours' : 'Jouer';
-  $('account').hidden = !state.direct;
-  $('account-name').textContent = state.account ? `Connecté : ${state.account.name}` : 'Connexion à Microsoft au premier lancement';
-  $('logout').hidden = !state.account || preparing;
+  renderAccount();
   $('ram').disabled = preparing;
   document.querySelectorAll('.variant input').forEach((input) => (input.disabled = preparing));
+}
+
+function renderAccount() {
+  const { account } = state;
+  $('login').hidden = !state.direct || Boolean(account);
+  $('profile').hidden = !state.direct || !account;
+  $('login').disabled = $('profile').disabled = preparing;
+  if (!account || preparing) $('account').hidePopover();
+  $('profile-name').textContent = account?.name ?? '';
+  $('head').hidden = !account?.skin;
+  if (account?.skin) drawHead(account.skin).catch(() => ($('head').hidden = true));
+}
+
+/** Dessine le visage du skin, puis sa deuxième couche (casque, cheveux, lunettes). */
+async function drawHead(skin) {
+  const image = new Image();
+  // Pas image.decode() : il peut rester en attente tant que la fenêtre est cachée.
+  await new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = reject;
+    image.src = skin;
+  });
+  const pen = $('head').getContext('2d', { willReadFrequently: true });
+  const layer = (x) => {
+    pen.clearRect(0, 0, 8, 8);
+    pen.drawImage(image, x, 8, 8, 8, 0, 0, 8, 8);
+    return pen.getImageData(0, 0, 8, 8);
+  };
+  // Comme dans le jeu, la deuxième couche d'un ancien skin sans transparence est ignorée : elle cacherait le visage.
+  const solid = image.height === 32 && layer(40).data.every((value, i) => i % 4 !== 3 || value === 255);
+  layer(8);
+  if (!solid) pen.drawImage(image, 40, 8, 8, 8, 0, 0, 8, 8);
 }
 
 async function renderServer() {
@@ -122,7 +152,7 @@ $('folder').addEventListener('click', guard(() => launcher.openFolder(state.vari
 $('notice-close').addEventListener('click', () => ($('notice').hidden = true));
 
 async function login() {
-  $('play').disabled = true;
+  $('play').disabled = $('login').disabled = true;
   try {
     const next = await launcher.login();
     if (next) state = next;
@@ -132,6 +162,10 @@ async function login() {
   }
 }
 
+$('login').addEventListener('click', guard(async () => {
+  $('notice').hidden = true;
+  await login();
+}));
 $('login-cancel').addEventListener('click', () => $('login-dialog').close());
 $('login-dialog').addEventListener('close', () => launcher.cancelLogin());
 $('logout').addEventListener('click', guard(async () => {
@@ -215,6 +249,12 @@ launcher.on('outdated', () => notify("Impossible de vérifier les mises à jour 
 launcher.on('login-code', ({ code }) => {
   $('login-code').textContent = code;
   if (!$('login-dialog').open) $('login-dialog').showModal();
+});
+
+launcher.on('account', (account) => {
+  if (!state) return;
+  state.account = account;
+  renderAccount();
 });
 
 launcher.on('game', ({ playing, crashed }) => {

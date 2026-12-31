@@ -199,6 +199,23 @@ test('connexion : jeu possédé, jeu non possédé, launcher non autorisé', asy
   await assert.rejects(minecraftSession('client', 'ms'), /pas encore autorisé/);
 });
 
+test('skin : adresse de Mojang en https, skin par défaut, adresse étrangère refusée', async (t) => {
+  const { fetchSkin } = require('../src/core/skin');
+  let textures = { SKIN: { url: 'http://textures.minecraft.net/texture/abc' } };
+  const asked = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    asked.push(url);
+    if (!url.includes('sessionserver')) return new Response('image');
+    return new Response(JSON.stringify({ properties: [{ name: 'textures', value: Buffer.from(JSON.stringify({ textures })).toString('base64') }] }));
+  });
+  assert.equal((await fetchSkin('id')).toString(), 'image');
+  assert.equal(asked[1], 'https://textures.minecraft.net/texture/abc');
+  textures = {};
+  assert.equal(await fetchSkin('id'), null);
+  textures = { SKIN: { url: 'https://exemple.fr/skin.png' } };
+  await assert.rejects(fetchSkin('id'), /inattendue/);
+});
+
 test('chaque photo des actualités est bien livrée avec le pack', () => {
   const pack = path.join(__dirname, '..', 'pack');
   const news = JSON.parse(fs.readFileSync(path.join(pack, 'news.json'), 'utf8'));

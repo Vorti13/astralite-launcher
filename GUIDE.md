@@ -13,7 +13,7 @@ Le launcher lira alors le dossier `pack/` de la branche `main`. Le dépôt étan
 Au premier clic sur Jouer, une page Microsoft s'ouvre et le launcher affiche un code à y coller. Ensuite le launcher garde la session, chiffrée sur le PC, et lance Minecraft directement. Le launcher officiel n'est plus nécessaire.
 
 - Le compte doit posséder Minecraft: Java Edition.
-- « Se déconnecter » se trouve dans les réglages, derrière l'engrenage.
+- La tête et le pseudo du joueur sont en haut à gauche. Un clic dessus ouvre « Se déconnecter ».
 - L'accès à l'API de Minecraft dépend de l'application Microsoft indiquée dans `src/config.json` (`microsoftClientId`). Avec `"directLaunch": false`, le launcher repasse par le launcher officiel.
 
 ## 3. Ouvrir le serveur

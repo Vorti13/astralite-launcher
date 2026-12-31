@@ -47,6 +47,11 @@ h1, h2, .play, .percent { font-family: 'Segoe UI Variable Display', 'Segoe UI', 
 .quiet { height: 32px; padding: 0 12px; border-radius: 8px; background: var(--surface-2); }
 .quiet:hover { background: var(--surface-3); }
 
+/* Le compte, aligné à gauche sur le titre. */
+.profile { -webkit-app-region: no-drag; height: 32px; margin: 0 auto 0 -8px; padding: 0 8px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
+.profile:hover:not(:disabled), .profile[aria-expanded=true] { background: var(--surface-3); }
+#head { width: 24px; height: 24px; border-radius: 4px; image-rendering: pixelated; }
+
 /* La marge de droite laisse la place aux boutons de la fenêtre Windows. */
 header { -webkit-app-region: drag; height: 40px; padding: 4px 144px 0 32px; display: flex; justify-content: flex-end; gap: 4px; }
 .icon { -webkit-app-region: no-drag; width: 36px; height: 32px; border-radius: 8px; display: grid; place-items: center; }
@@ -86,7 +91,8 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; line-height: 16px; col
 .play:disabled { background: var(--surface-3); color: var(--texte-2); font-size: 20px; }
 
 /* Actualités, réglages, messages et connexion : la même surface posée sur la vidéo. */
-.news, .settings, .notice, dialog { border: 0; border-radius: 16px; background: var(--panneau); color: inherit; box-shadow: var(--ombre); }
+.news, .settings, .account, .notice, dialog { border: 0; border-radius: 16px; background: var(--panneau); color: inherit; box-shadow: var(--ombre); }
+.account { inset: 48px auto auto 24px; padding: 8px; }
 .settings { inset: 48px 24px auto auto; width: 320px; padding: 20px; }
 [popover] { position: fixed; opacity: 0; transform: translateY(-8px); transition: opacity .2s var(--courbe), transform .2s var(--courbe), display .2s allow-discrete, overlay .2s allow-discrete; }
 [popover]:popover-open { opacity: 1; transform: none; }
@@ -117,8 +123,6 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; line-height: 16px; col
 .settings .quiet { width: 100%; }
 .settings .muted + label { margin-top: 24px; }
 .settings #folder { margin-top: 8px; }
-.settings .account { margin-top: 20px; }
-.settings .account .quiet { margin-top: 8px; }
 .muted { font-size: 12px; line-height: 16px; color: var(--texte-3); }
 #version { margin-top: 16px; }
 

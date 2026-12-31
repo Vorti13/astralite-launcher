@@ -10,6 +10,7 @@ const official = require('./core/official');
 const { installGame, buildCommand, startGame } = require('./core/launch');
 const { ping } = require('./core/ping');
 const { fetchJson } = require('./core/download');
+const { fetchSkin } = require('./core/skin');
 const { loadPack, syncPack } = require('./core/pack');
 const { installForge } = require('./core/game');
 
@@ -37,6 +38,7 @@ let played = false; // « Jouer » a servi depuis l'ouverture : on ne redémarre
 let normalBounds = null;
 let account = null; // { name, uuid, refreshToken }
 let session = null;
+let skin = null; // image du skin, en data URL
 let loginAbort = null;
 let game = null;
 
@@ -61,6 +63,28 @@ async function loadLocal() {
   } catch {
     account = null;
   }
+  skin = account && (await fsp.readFile(skinFile(account.uuid)).then(skinUrl, () => null));
+}
+
+const skinFile = (uuid) => path.join(sources.cacheDir, `skin-${uuid}.png`);
+const skinUrl = (png) => `data:image/png;base64,${png.toString('base64')}`;
+const publicAccount = () => account && { name: account.name, skin };
+
+/** Relit le skin chez Mojang ; en cas d'échec, la dernière tête connue reste affichée. */
+async function refreshSkin() {
+  if (!account) return;
+  const { uuid } = account;
+  try {
+    const png = await fetchSkin(uuid);
+    if (account?.uuid !== uuid) return; // déconnecté entre-temps
+    skin = png && skinUrl(png);
+    send('account', publicAccount());
+    if (!png) return await fsp.rm(skinFile(uuid), { force: true });
+    await fsp.mkdir(sources.cacheDir, { recursive: true });
+    await fsp.writeFile(skinFile(uuid), png);
+  } catch (error) {
+    console.error('skin', error.message);
+  }
 }
 
 async function saveAccount() {
@@ -84,7 +108,7 @@ async function currentSession() {
     await openSession(await auth.refresh(config.microsoftClientId, account.refreshToken));
   } catch (error) {
     if (error.expired) {
-      account = session = null;
+      account = session = skin = null;
       await saveAccount();
     }
     throw error;
@@ -105,7 +129,7 @@ function publicState() {
     totalRamGb,
     busy,
     direct,
-    account: account && { name: account.name },
+    account: publicAccount(),
     playing: Boolean(game),
   };
 }
@@ -225,11 +249,13 @@ const handlers = {
     const tokens = await auth.waitForLogin(config.microsoftClientId, login, abort.signal);
     if (!tokens) return null;
     await openSession(tokens);
+    refreshSkin();
     return publicState();
   },
   cancelLogin: async () => loginAbort?.abort(),
   logout: async () => {
-    account = session = null;
+    if (account) await fsp.rm(skinFile(account.uuid), { force: true });
+    account = session = skin = null;
     await saveAccount();
     return publicState();
   },
@@ -325,6 +351,7 @@ if (!app.requestSingleInstanceLock()) {
     await loadLocal();
     ({ pack } = await loadPack(sources));
     createWindow();
+    window.webContents.once('did-finish-load', refreshSkin);
     checkForUpdates();
   });
   app.on('window-all-closed', () => app.quit());
