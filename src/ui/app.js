@@ -210,6 +210,8 @@ launcher.on('progress', ({ label, fraction, done, total }) => {
   renderLoading();
 });
 
+launcher.on('outdated', () => notify("Impossible de vérifier les mises à jour des mods : le launcher n'arrive pas à joindre GitHub. Le serveur pourrait refuser ta connexion."));
+
 launcher.on('login-code', ({ code }) => {
   $('login-code').textContent = code;
   if (!$('login-dialog').open) $('login-dialog').showModal();

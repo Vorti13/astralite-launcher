@@ -10,11 +10,11 @@ Le launcher lira alors le dossier `pack/` de la branche `main`. Le dépôt étan
 
 ## 2. Comment les joueurs se connectent
 
-Le launcher ne demande aucun compte. Il installe Forge et les mods, ajoute un profil **Astralite** dans le launcher officiel de Minecraft, puis l'ouvre. Le joueur y est déjà connecté : il choisit ce profil et clique sur Jouer.
+Au premier clic sur Jouer, une page Microsoft s'ouvre et le launcher affiche un code à y coller. Ensuite le launcher garde la session, chiffrée sur le PC, et lance Minecraft directement. Le launcher officiel n'est plus nécessaire.
 
-- Le launcher officiel doit être installé et avoir été ouvert au moins une fois.
-- Il doit être fermé quand on change de version ou de RAM.
-- Les autres profils ne sont pas modifiés. Une copie des profils d'origine est gardée dans `.minecraft`, avec l'extension `.avant-astralite`.
+- Le compte doit posséder Minecraft: Java Edition.
+- « Se déconnecter » se trouve dans les réglages, derrière l'engrenage.
+- L'accès à l'API de Minecraft dépend de l'application Microsoft indiquée dans `src/config.json` (`microsoftClientId`). Avec `"directLaunch": false`, le launcher repasse par le launcher officiel.
 
 ## 3. Ouvrir le serveur
 

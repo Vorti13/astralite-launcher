@@ -22,7 +22,7 @@ const sources = {
   bundledDir: path.join(__dirname, '..', 'pack').replace('app.asar', 'app.asar.unpacked'),
   cacheDir: path.join(root, 'cache'),
 };
-// Lancement direct, sans le launcher officiel : à activer dans config.json après l'accord de Microsoft.
+// Lancement direct, sans le launcher officiel. Mojang a autorisé l'application le 31 décembre 2026.
 const direct = config.directLaunch || process.env.ASTRALITE_DIRECT === '1';
 const accountFile = path.join(root, 'compte.bin');
 const settingsFile = path.join(root, 'reglages.json');
@@ -116,10 +116,17 @@ function findVariant(id) {
   return variant;
 }
 
+/** Relit la liste des mods et signale quand elle n'a pas pu être vérifiée en ligne. */
+async function refreshPack() {
+  const { pack: latest, source } = await loadPack(sources);
+  pack = latest;
+  if (sources.baseUrl && source !== 'en ligne') send('outdated');
+}
+
 async function playDirect(variantId, report) {
   report('Connexion au compte', 0);
   const player = await currentSession();
-  ({ pack } = await loadPack(sources));
+  await refreshPack();
   const variant = findVariant(variantId);
   const gameDir = path.join(root, 'instances', variant.id);
   const files = await installGame(root, minecraftDir, pack, report);
@@ -151,7 +158,7 @@ async function play(variantId) {
     report('Recherche du launcher officiel', 0);
     const launcher = await official.findLauncher();
     if (!launcher) throw new Error("Installe d'abord le launcher officiel de Minecraft, depuis minecraft.net.");
-    ({ pack } = await loadPack(sources));
+    await refreshPack();
     const variant = findVariant(variantId);
     const gameDir = path.join(root, 'instances', variant.id);
     const versionId = await installForge(root, minecraftDir, pack, report);
