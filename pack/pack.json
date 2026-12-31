@@ -50,6 +50,30 @@
    "server": true
   },
   {
+   "path": "mods/BadOptimizations-3.0.3-1.20.1.jar",
+   "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/KqFhqAZ1/BadOptimizations-3.0.3-1.20.1.jar",
+   "sha1": "e05d897327162a68fd58f06b3efb6a07f22bc700",
+   "size": 445225,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
+  },
+  {
+   "path": "mods/Clumps-forge-1.20.1-12.0.0.4.jar",
+   "url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/nAHGB5ls/Clumps-forge-1.20.1-12.0.0.4.jar",
+   "sha1": "8809c7aa6c71389e9c59abfe5def52c1cb8d4f1c",
+   "size": 20300,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
    "path": "mods/CreativeCore_FORGE_v2.12.44_mc1.20.1.jar",
    "url": "https://edge.forgecdn.net/files/10405/793/CreativeCore_FORGE_v2.12.44_mc1.20.1.jar",
    "sha1": "a8f6599957530576aa1d36a259fa44bfec5ad932",
@@ -95,6 +119,18 @@
     "soft"
    ],
    "server": true
+  },
+  {
+   "path": "mods/ImmediatelyFast-Forge-1.5.7+1.20.4.jar",
+   "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/DUaCWd0j/ImmediatelyFast-Forge-1.5.7%2B1.20.4.jar",
+   "sha1": "bbf42d444ad862885e86adbe7369043faf24a5a1",
+   "size": 530940,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
   },
   {
    "path": "mods/ImprovableSkills-1.20.1-20.1.13.jar",
@@ -444,6 +480,18 @@
    "server": true
   },
   {
+   "path": "mods/dynamic-fps-3.11.4+minecraft-1.20.0-forge.jar",
+   "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/EjdIWWqG/dynamic-fps-3.11.4%2Bminecraft-1.20.0-forge.jar",
+   "sha1": "43b3e0766a9e7a30651cc01756476657b865b7a2",
+   "size": 402345,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
+  },
+  {
    "path": "mods/echoes_of_the_end__structures Forge Fabric 1.20.1 -12.00.13.jar",
    "url": "https://edge.forgecdn.net/files/8083/837/echoes_of_the_end__structures%20Forge%20Fabric%201.20.1%20-12.00.13.jar",
    "sha1": "0fdd5f50be8006f214be445e8f320078431fff43",
@@ -468,10 +516,34 @@
    "server": false
   },
   {
+   "path": "mods/entityculling-forge-1.12.3-mc1.20.1.jar",
+   "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/cpYS7AdN/entityculling-forge-1.12.3-mc1.20.1.jar",
+   "sha1": "07642eb0a0ad168c1299bf33ca41a8f044d9f42e",
+   "size": 1532642,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
+  },
+  {
    "path": "mods/expanded_ecosphere-3.2.4-forge.jar",
    "url": "https://edge.forgecdn.net/files/5004/493/expanded_ecosphere-3.2.4-forge.jar",
    "sha1": "fd8bd4927b3e69a429790b7b2f887110fde93e96",
    "size": 1963042,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/ferritecore-6.0.1-forge.jar",
+   "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/DG5Fn9Sz/ferritecore-6.0.1-forge.jar",
+   "sha1": "417fb6ce8f52abf40bd9d0390371790f9576f8ba",
+   "size": 123034,
    "policy": "sync",
    "variants": [
     "detaillee",
@@ -579,6 +651,18 @@
    "url": "https://edge.forgecdn.net/files/10492/581/lootr-forge-1.20-0.7.36.95.jar",
    "sha1": "027865c6f6dd203dcdf60db92fda9668f6be08e7",
    "size": 466912,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
+   "path": "mods/modernfix-forge-5.29.2+mc1.20.1.jar",
+   "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/GFNpglP1/modernfix-forge-5.29.2%2Bmc1.20.1.jar",
+   "sha1": "aab1c2f3d4b67c8ac28690550038130d65001f13",
+   "size": 1047386,
    "policy": "sync",
    "variants": [
     "detaillee",

@@ -77,7 +77,7 @@ test('le vrai pack est cohérent', () => {
   const pack = checkPack(JSON.parse(fs.readFileSync(path.join(__dirname, '../pack/pack.json'), 'utf8')));
   for (const file of pack.files) {
     assert.match(file.sha1, /^[0-9a-f]{40}$/);
-    assert.ok(file.src ? fs.existsSync(path.join(__dirname, '../pack', file.src)) : file.url.startsWith('https://edge.forgecdn.net/'), file.path);
+    assert.ok(file.src ? fs.existsSync(path.join(__dirname, '../pack', file.src)) : /^https:\/\/(edge\.forgecdn\.net|cdn\.modrinth\.com)\//.test(file.url), file.path);
     if (file.server) assert.ok(file.variants.length === pack.variants.length, `${file.path} est sur le serveur mais pas dans toutes les versions`);
   }
 });

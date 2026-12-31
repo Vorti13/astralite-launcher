@@ -9,7 +9,19 @@
     "AmbientSounds", "CreativeCore", "sound-physics", "rustling_leaves", "LivingWind",
     "kj-foliage", "weatherglass", "spatial-gui", "oculus"
   ],
-  "clientOnly": ["embeddium", "zoomify", "astralite-lancement", "astralite-menu"],
+  "clientOnly": [
+    "embeddium", "zoomify", "astralite-lancement", "astralite-menu",
+    "entityculling", "ImmediatelyFast", "BadOptimizations", "dynamic-fps"
+  ],
+  "links": {
+    "BadOptimizations-3.0.3-1.20.1.jar": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/KqFhqAZ1/BadOptimizations-3.0.3-1.20.1.jar",
+    "Clumps-forge-1.20.1-12.0.0.4.jar": "https://cdn.modrinth.com/data/Wnxd13zP/versions/nAHGB5ls/Clumps-forge-1.20.1-12.0.0.4.jar",
+    "dynamic-fps-3.11.4+minecraft-1.20.0-forge.jar": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/EjdIWWqG/dynamic-fps-3.11.4%2Bminecraft-1.20.0-forge.jar",
+    "entityculling-forge-1.12.3-mc1.20.1.jar": "https://cdn.modrinth.com/data/NNAgCjsB/versions/cpYS7AdN/entityculling-forge-1.12.3-mc1.20.1.jar",
+    "ferritecore-6.0.1-forge.jar": "https://cdn.modrinth.com/data/uXXizFIs/versions/DG5Fn9Sz/ferritecore-6.0.1-forge.jar",
+    "ImmediatelyFast-Forge-1.5.7+1.20.4.jar": "https://cdn.modrinth.com/data/5ZwdcRci/versions/DUaCWd0j/ImmediatelyFast-Forge-1.5.7%2B1.20.4.jar",
+    "modernfix-forge-5.29.2+mc1.20.1.jar": "https://cdn.modrinth.com/data/nmDcB62a/versions/GFNpglP1/modernfix-forge-5.29.2%2Bmc1.20.1.jar"
+  },
   "clientExtras": ["astralite-correctifs-1.0.0.jar"],
   "configs": {
     "sync": [

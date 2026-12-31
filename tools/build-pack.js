@@ -46,13 +46,13 @@ for (const folder of ['mods', 'resourcepacks', 'shaderpacks']) {
       server: folder === 'mods' && !visual && !matches(config.clientOnly, name),
     };
     const addon = addons.get(name);
-    const url = addon?.installedFile.downloadUrl;
+    const url = addon?.installedFile.downloadUrl ?? config.links[name];
     if (url) {
       files.push({ path: `${folder}/${name}`, url, sha1: sha1(data), size: data.length, ...extra });
     } else if (matches(config.ownFiles, name)) {
       addLocal(`${folder}/${name}`, data, extra);
     } else {
-      warnings.push(`${name} n'a pas de lien CurseForge et n'est pas dans "ownFiles" : ignoré.`);
+      warnings.push(`${name} n'a pas de lien CurseForge et n'est ni dans "links" ni dans "ownFiles" : ignoré.`);
     }
   }
 }
