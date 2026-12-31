@@ -1,7 +1,7 @@
 {
   "instance": "%USERPROFILE%/curseforge/minecraft/Instances/ta mere",
   "forgeInstallerSha1": "f0cc7ca229a7df939e17357ebf8078401879bd29",
-  "server": { "name": "Astralite", "address": "" },
+  "server": { "name": "Astralite", "address": "astralite.boxtoplay.com" },
   "ownFiles": ["astralite-"],
   "ownModsDir": "%USERPROFILE%/curseforge/minecraft/Instances/test claude/mods",
   "ignore": ["Quark Programmer Art"],
