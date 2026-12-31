@@ -384,6 +384,18 @@
    "server": false
   },
   {
+   "path": "mods/astralite-moderation-1.20.1-1.0.0.jar",
+   "src": "files/commun/mods/astralite-moderation-1.20.1-1.0.0.jar",
+   "sha1": "155095ace3be8617780bcbbf071e1fdd860d9877",
+   "size": 93747,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
    "path": "mods/astralite-scoreboard-1.20.1-1.0.1.jar",
    "src": "files/commun/mods/astralite-scoreboard-1.20.1-1.0.1.jar",
    "sha1": "b682c33bb7edd9f20bf73fd88697f55a14d20e8a",
