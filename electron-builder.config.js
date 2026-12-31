@@ -9,7 +9,7 @@ module.exports = {
   directories: { output: 'dist' },
   files: ['src/**', 'pack/**', 'package.json'],
   asarUnpack: ['pack/**'],
-  win: { target: 'nsis', icon: 'build/icon.png' },
+  win: { target: 'nsis', icon: 'src/ui/logo.ico' },
   nsis: { oneClick: true, perMachine: false, artifactName: 'Astralite-Installateur-${version}.${ext}' },
   publish: githubRepo ? [{ provider: 'github', owner, repo }] : null,
 };

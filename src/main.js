@@ -328,7 +328,7 @@ function createWindow() {
     show: false,
     backgroundColor: '#0f0e1a',
     title: 'Astralite',
-    icon: path.join(__dirname, 'ui', 'logo.png'),
+    icon: path.join(__dirname, 'ui', 'logo.ico'),
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#00000000', symbolColor: '#ffffff', height: 40 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
