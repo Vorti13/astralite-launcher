@@ -1,0 +1,14 @@
+[particleWind]
+	affectExistingParticles = false
+[ambientParticles]
+	enabled = false
+[windStreaks]
+	enabled = false
+[windLeaves]
+	enabled = false
+[windAudio]
+	enabled = false
+[fancyWorldAnimations]
+	enabled = false
+[interactiveFoliage]
+	enabled = false

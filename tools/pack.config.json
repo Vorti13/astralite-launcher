@@ -6,7 +6,7 @@
   "ownModsDir": "%USERPROFILE%/curseforge/minecraft/Instances/test claude/mods",
   "ignore": ["Quark Programmer Art"],
   "detailOnly": [
-    "AmbientSounds", "CreativeCore", "sound-physics", "rustling_leaves", "LivingWind",
+    "AmbientSounds", "CreativeCore", "sound-physics", "rustling_leaves",
     "kj-foliage", "weatherglass", "spatial-gui"
   ],
   "clientOnly": [
@@ -71,7 +71,8 @@
           "version:3465", "lang:fr_fr", "onboardAccessibility:false", "renderDistance:8", "simulationDistance:6", "maxFps:120", "graphicsMode:0", "particles:1"
         ],
         "config/supplementaries-client.toml": ["[general]", "\tno_amendments_screen = true"],
-        "config/oculus.properties": ["enableShaders=false", "maxShadowRenderDistance=32"]
+        "config/oculus.properties": ["enableShaders=false", "maxShadowRenderDistance=32"],
+        "config/livingwind-client.toml": ["[particleWind]", "\taffectExistingParticles = false", "[ambientParticles]", "\tenabled = false", "[windStreaks]", "\tenabled = false", "[windLeaves]", "\tenabled = false", "[windAudio]", "\tenabled = false", "[fancyWorldAnimations]", "\tenabled = false", "[interactiveFoliage]", "\tenabled = false"]
       }
     }
   ]

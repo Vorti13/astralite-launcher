@@ -151,9 +151,10 @@
    "size": 20878427,
    "policy": "sync",
    "variants": [
-    "detaillee"
+    "detaillee",
+    "soft"
    ],
-   "server": false
+   "server": true
   },
   {
    "path": "mods/MoogsEndStructures-universal-1.20-2.2.0.jar",
@@ -1192,6 +1193,17 @@
    "src": "files/soft/config/oculus.properties",
    "sha1": "54c8b8eecaef3b254558cc93703bd4bed07b0057",
    "size": 47,
+   "policy": "once",
+   "variants": [
+    "soft"
+   ],
+   "server": false
+  },
+  {
+   "path": "config/livingwind-client.toml",
+   "src": "files/soft/config/livingwind-client.toml",
+   "sha1": "6c2805658b90975938a26d93d2259393d438f473",
+   "size": 252,
    "policy": "once",
    "variants": [
     "soft"
