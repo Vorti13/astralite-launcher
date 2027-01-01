@@ -1104,6 +1104,18 @@
    "server": true
   },
   {
+   "path": "config/dynamic_fps.json",
+   "src": "files/commun/config/dynamic_fps.json",
+   "sha1": "61b9156c8fd6a21da8ff1c3146fc5ece7d915259",
+   "size": 77,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": false
+  },
+  {
    "path": "options.txt",
    "src": "files/detaillee/options.txt",
    "sha1": "8217c616d516e6a3eb6080743446ba006671d785",
