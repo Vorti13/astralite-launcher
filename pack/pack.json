@@ -241,6 +241,18 @@
    "server": true
   },
   {
+   "path": "mods/TansHugeTrees-1.8.0-Forge-1.20.1-BETA.jar",
+   "url": "https://cdn.modrinth.com/data/WRxnjKgn/versions/hJzpE4WP/TansHugeTrees-1.8.0-Forge-1.20.1-BETA.jar",
+   "sha1": "b20492d353e4b7da8e0f8c379baa0df25bb3b1b8",
+   "size": 64446472,
+   "policy": "sync",
+   "variants": [
+    "detaillee",
+    "soft"
+   ],
+   "server": true
+  },
+  {
    "path": "mods/TaxTreeGiant+M.1.20.1+ForM.2.2.0.jar",
    "url": "https://edge.forgecdn.net/files/7160/877/TaxTreeGiant%2bM.1.20.1%2bForM.2.2.0.jar",
    "sha1": "c91ba8d977503eae952e19a10cce6b06067918b0",
@@ -349,10 +361,10 @@
    "server": true
   },
   {
-   "path": "mods/astralite-1.20.1-2.6.2.jar",
-   "src": "files/commun/mods/astralite-1.20.1-2.6.2.jar",
-   "sha1": "fbf1d9d20edb370a944291b152770719bfdb9fca",
-   "size": 6617002,
+   "path": "mods/astralite-1.20.1-2.7.0.jar",
+   "src": "files/commun/mods/astralite-1.20.1-2.7.0.jar",
+   "sha1": "c4c8ce4a0d11cfcd7024e59bc2ac3e1f67fb260f",
+   "size": 6623387,
    "policy": "sync",
    "variants": [
     "detaillee",
