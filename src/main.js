@@ -11,6 +11,7 @@ const { installGame, buildCommand, startGame } = require('./core/launch');
 const { ping } = require('./core/ping');
 const { fetchJson } = require('./core/download');
 const { fetchSkin } = require('./core/skin');
+const { fetchNews } = require('./core/news');
 const { loadPack, syncPack } = require('./core/pack');
 const { installForge } = require('./core/game');
 
@@ -268,7 +269,12 @@ const handlers = {
     const local = async () =>
       withImages(JSON.parse(await fsp.readFile(path.join(sources.bundledDir, 'news.json'), 'utf8')), pathToFileURL(path.join(sources.bundledDir, 'news.json')));
     if (!sources.baseUrl) return local();
-    return fetchJson(`${sources.baseUrl}news.json`, { timeout: 8000 }).then((news) => withImages(news, sources.baseUrl)).catch(local);
+    const [written, automatic] = await Promise.all([
+      fetchJson(`${sources.baseUrl}news.json`, { timeout: 8000 }).then((news) => withImages(news, sources.baseUrl)).catch(local),
+      fetchNews(config.githubRepo, sources.cacheDir),
+    ]);
+    // Le tri garde l'ordre des articles d'un même jour : ceux écrits à la main passent devant.
+    return [...written, ...automatic].sort((a, b) => b.date.localeCompare(a.date));
   },
   openFolder: async (what) => {
     const dir = what === 'logs' ? path.join(root, 'logs') : path.join(root, 'instances', findVariant(what).id);
