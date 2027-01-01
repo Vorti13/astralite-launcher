@@ -221,3 +221,14 @@ test('chaque photo des actualités est bien livrée avec le pack', () => {
   const news = JSON.parse(fs.readFileSync(path.join(pack, 'news.json'), 'utf8'));
   for (const { items = [] } of news) for (const { image } of items) assert.ok(fs.existsSync(path.join(pack, image)), image);
 });
+
+test('Dynamic FPS ne saute aucune image hors focus (flashs blancs sous 15 images/s)', () => {
+  const pack = JSON.parse(fs.readFileSync(path.join(__dirname, '../pack/pack.json'), 'utf8'));
+  const file = pack.files.find((f) => f.path === 'config/dynamic_fps.json');
+  assert.equal(file.policy, 'sync');
+  assert.deepEqual(file.variants, pack.variants.map((v) => v.id));
+  const data = fs.readFileSync(path.join(__dirname, '../pack', file.src));
+  assert.equal(crypto.createHash('sha1').update(data).digest('hex'), file.sha1);
+  assert.equal(data.length, file.size);
+  assert.ok(JSON.parse(data).states.unfocused.frame_rate_target >= 15);
+});
