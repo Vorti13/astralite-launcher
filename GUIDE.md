@@ -33,13 +33,22 @@ Le dossier `serveur/` contient Java 17, Forge et les mods communs aux deux versi
 3. Lance `npm run pack`, puis `npm run server` pour mettre à jour le serveur.
 4. Envoie le dossier `pack/` sur GitHub. Les joueurs reçoivent le changement au prochain clic sur Jouer.
 
-Les actualités se modifient dans `pack/news.json`.
+### Les nouveautés
+
+La fenêtre « Nouveautés » se remplit toute seule, à chaque ouverture du launcher, à partir de GitHub :
+
+- **Modpack** : chaque envoi sur `main` qui change `pack/pack.json`. Le texte affiché est la première ligne du message de l'envoi, sans « Pack : ».
+- **Launcher** : chaque *release* publiée, avec le texte de sa note jusqu'à la ligne « Installation » ou « Télécharge ».
+
+Écris donc ces textes pour les joueurs, par exemple `Pack : ajout de JEI, pour voir les recettes`.
+
+Pour une annonce avec des photos, ajoute un article dans `pack/news.json` : il s'affiche avec les autres, à sa date.
 
 ## 5. Publier le launcher
 
 1. Augmente `version` dans `package.json`.
 2. Lance `npm run dist`.
-3. Crée une *release* GitHub nommée `v` suivi de la version, avec le `.exe`, le `.blockmap` et `latest.yml` du dossier `dist/`.
+3. Crée une *release* GitHub nommée `v` suivi de la version, avec une note qui dit ce qui change (elle s'affiche dans « Nouveautés »), et le `.exe`, le `.blockmap` et `latest.yml` du dossier `dist/`.
 
 Les launchers déjà installés se mettront à jour seuls. L'installateur n'étant pas signé, Windows affiche un avertissement au premier lancement.
 
