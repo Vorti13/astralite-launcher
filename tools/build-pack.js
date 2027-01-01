@@ -68,6 +68,11 @@ for (const relative of config.configs.sync) {
 for (const relative of config.configs.once) {
   addLocal(`config/${relative}`, fs.readFileSync(path.join(instance, 'config', relative)), { policy: 'once', variants: all, server: false });
 }
+// Réglages imposés aux joueurs, écrits dans tools/pack.config.json.
+// dynamic_fps : sous 15 images/s, le mod saute des images et la fenêtre fait des flashs blancs hors focus.
+for (const [relative, lines] of Object.entries(config.clientFiles)) {
+  addLocal(relative, Buffer.from(lines.join('\n') + '\n'), { policy: 'sync', variants: all, server: false });
+}
 for (const variant of config.variants) {
   for (const [relative, lines] of Object.entries(variant.defaults)) {
     addLocal(relative, Buffer.from(lines.join('\n') + '\n'), { folder: variant.id, policy: 'once', variants: [variant.id], server: false });

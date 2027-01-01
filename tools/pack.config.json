@@ -32,6 +32,9 @@
     ],
     "once": []
   },
+  "clientFiles": {
+    "config/dynamic_fps.json": ["{", "  \"states\": {", "    \"unfocused\": {", "      \"frame_rate_target\": 15", "    }", "  }", "}"]
+  },
   "variants": [
     {
       "id": "detaillee",
