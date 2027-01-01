@@ -7,10 +7,10 @@
   "ignore": ["Quark Programmer Art"],
   "detailOnly": [
     "AmbientSounds", "CreativeCore", "sound-physics", "rustling_leaves", "LivingWind",
-    "kj-foliage", "weatherglass", "spatial-gui", "oculus"
+    "kj-foliage", "weatherglass", "spatial-gui"
   ],
   "clientOnly": [
-    "embeddium", "zoomify", "astralite-lancement", "astralite-menu",
+    "embeddium", "oculus", "zoomify", "astralite-lancement", "astralite-menu",
     "entityculling", "ImmediatelyFast", "BadOptimizations", "dynamic-fps"
   ],
   "links": {
@@ -63,14 +63,15 @@
     {
       "id": "soft",
       "name": "Soft",
-      "description": "Le même contenu de jeu, sans les effets visuels et sonores.",
+      "description": "Le même contenu de jeu, sans les effets visuels et sonores. Shaders en option.",
       "requirement": "Pour les PC plus modestes",
       "ramGb": 5,
       "defaults": {
         "options.txt": [
           "version:3465", "lang:fr_fr", "onboardAccessibility:false", "renderDistance:8", "simulationDistance:6", "maxFps:120", "graphicsMode:0", "particles:1"
         ],
-        "config/supplementaries-client.toml": ["[general]", "\tno_amendments_screen = true"]
+        "config/supplementaries-client.toml": ["[general]", "\tno_amendments_screen = true"],
+        "config/oculus.properties": ["enableShaders=false", "maxShadowRenderDistance=32"]
       }
     }
   ]

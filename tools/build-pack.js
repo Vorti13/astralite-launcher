@@ -39,7 +39,8 @@ for (const folder of ['mods', 'resourcepacks', 'shaderpacks']) {
   for (const name of [...names.keys()].sort()) {
     if (!/\.(jar|zip)$/i.test(name) || matches(config.ignore, name)) continue;
     const data = fs.readFileSync(path.join(names.get(name), name));
-    const visual = folder !== 'mods' || matches(config.detailOnly, name);
+    // Les shaders sont proposés partout ; Soft les laisse éteints au départ.
+    const visual = folder === 'resourcepacks' || matches(config.detailOnly, name);
     const extra = {
       policy: 'sync',
       variants: visual ? all.filter((id) => id !== 'soft') : all,

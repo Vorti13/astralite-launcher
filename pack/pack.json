@@ -20,7 +20,7 @@
   {
    "id": "soft",
    "name": "Soft",
-   "description": "Le même contenu de jeu, sans les effets visuels et sonores.",
+   "description": "Le même contenu de jeu, sans les effets visuels et sonores. Shaders en option.",
    "requirement": "Pour les PC plus modestes",
    "ramGb": 5
   }
@@ -713,7 +713,8 @@
    "size": 2851119,
    "policy": "sync",
    "variants": [
-    "detaillee"
+    "detaillee",
+    "soft"
    ],
    "server": false
   },
@@ -874,7 +875,8 @@
    "size": 1791406,
    "policy": "sync",
    "variants": [
-    "detaillee"
+    "detaillee",
+    "soft"
    ],
    "server": false
   },
@@ -885,7 +887,8 @@
    "size": 142239,
    "policy": "sync",
    "variants": [
-    "detaillee"
+    "detaillee",
+    "soft"
    ],
    "server": false
   },
@@ -896,7 +899,8 @@
    "size": 1274622,
    "policy": "sync",
    "variants": [
-    "detaillee"
+    "detaillee",
+    "soft"
    ],
    "server": false
   },
@@ -907,7 +911,8 @@
    "size": 3857333,
    "policy": "sync",
    "variants": [
-    "detaillee"
+    "detaillee",
+    "soft"
    ],
    "server": false
   },
@@ -1176,6 +1181,17 @@
    "src": "files/soft/config/supplementaries-client.toml",
    "sha1": "87a04b2a8b6f35f62a6b4eff4927c4afee5dc62f",
    "size": 39,
+   "policy": "once",
+   "variants": [
+    "soft"
+   ],
+   "server": false
+  },
+  {
+   "path": "config/oculus.properties",
+   "src": "files/soft/config/oculus.properties",
+   "sha1": "54c8b8eecaef3b254558cc93703bd4bed07b0057",
+   "size": 47,
    "policy": "once",
    "variants": [
     "soft"
