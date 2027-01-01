@@ -29,6 +29,13 @@
       "sha1": "7f64b7f8fde7f001ef054dabe3618a8780ba2650",
       "size": 1778129,
       "server": true
+    },
+    {
+      "name": "mikasrevs_phone-1.3.11.jar",
+      "url": "https://edge.forgecdn.net/files/8677/457/mikasrevs_phone-1.3.11.jar",
+      "sha1": "951fbe8e5d884597102f35aaf1ae25bf9da7c96f",
+      "size": 1609156,
+      "server": true
     }
   ],
   "clientExtras": ["astralite-correctifs-1.0.0.jar"],
