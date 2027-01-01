@@ -232,3 +232,12 @@ test('Dynamic FPS ne saute aucune image hors focus (flashs blancs sous 15 images
   assert.equal(data.length, file.size);
   assert.ok(JSON.parse(data).states.unfocused.frame_rate_target >= 15);
 });
+
+test('les mods ajoutés par lien (JEI) sont dans le pack, pour toutes les versions', () => {
+  const pack = JSON.parse(fs.readFileSync(path.join(__dirname, '../pack/pack.json'), 'utf8'));
+  const { downloads } = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/pack.config.json'), 'utf8'));
+  for (const { name, ...link } of downloads) {
+    const expected = { path: `mods/${name}`, ...link, policy: 'sync', variants: pack.variants.map((v) => v.id) };
+    assert.deepEqual(pack.files.find((f) => f.path === expected.path), expected);
+  }
+});
