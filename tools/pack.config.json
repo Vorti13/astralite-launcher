@@ -22,6 +22,15 @@
     "ImmediatelyFast-Forge-1.5.7+1.20.4.jar": "https://cdn.modrinth.com/data/5ZwdcRci/versions/DUaCWd0j/ImmediatelyFast-Forge-1.5.7%2B1.20.4.jar",
     "modernfix-forge-5.29.2+mc1.20.1.jar": "https://cdn.modrinth.com/data/nmDcB62a/versions/GFNpglP1/modernfix-forge-5.29.2%2Bmc1.20.1.jar"
   },
+  "downloads": [
+    {
+      "name": "jei-1.20.1-forge-15.56.0.205.jar",
+      "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/9jqubC9n/jei-1.20.1-forge-15.56.0.205.jar",
+      "sha1": "7f64b7f8fde7f001ef054dabe3618a8780ba2650",
+      "size": 1778129,
+      "server": true
+    }
+  ],
   "clientExtras": ["astralite-correctifs-1.0.0.jar"],
   "configs": {
     "sync": [
