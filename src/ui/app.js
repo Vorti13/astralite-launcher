@@ -120,12 +120,12 @@ async function renderNews() {
     return node;
   };
   const day = ({ date }) => make('time', { dateTime: date }, new Date(`${date}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }));
-  const item = ({ name, text, image }) => make('li', {}, make('img', { src: image, alt: '' }), make('p', {}, make('strong', {}, name), text));
+  const item = ({ name, text, image }) => make('li', {}, ...(image ? [make('img', { src: image, alt: '' })] : []), make('p', {}, ...(name ? [make('strong', {}, name)] : []), text));
   $('news-list').replaceChildren(...news.map((entry) => make('article', {},
-    make('h3', {}, entry.title), day(entry), make('p', {}, entry.text), make('ul', {}, ...entry.items.map(item)))));
+    make('h3', {}, entry.title), day(entry), ...(entry.text ? [make('p', {}, entry.text)] : []), make('ul', {}, ...entry.items.map(item)))));
   if (!news.length) $('news-list').textContent = 'Rien de nouveau pour le moment';
   $('news-line').hidden = !news.length;
-  if (news.length) $('news-line').replaceChildren(make('span', {}, news[0].title), day(news[0]));
+  if (news.length) $('news-line').replaceChildren(make('strong', {}, 'Nouveautés'), make('span', {}, news[0].summary ?? news[0].title), day(news[0]));
 }
 
 $('ram').addEventListener('input', showRam);
