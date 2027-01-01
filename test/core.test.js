@@ -216,6 +216,40 @@ test('skin : adresse de Mojang en https, skin par défaut, adresse étrangère r
   await assert.rejects(fetchSkin('id'), /inattendue/);
 });
 
+test('les nouveautés viennent des envois du pack et des notes de version', () => {
+  const { buildNews } = require('../src/core/news');
+  const commit = (date, message) => ({ commit: { message, committer: { date } } });
+  const release = (tag_name, published_at, body, draft = false) => ({ tag_name, published_at, body, draft, prerelease: false });
+  const news = buildNews(
+    [commit('2027-01-02T11:00:00Z', 'Corrige un plantage'), commit('2027-01-02T12:00:00Z', 'Pack : ajout de JEI\n\nCo-Authored-By: X')],
+    [
+      release('v0.9.0', '2027-01-06T12:00:00Z', 'Brouillon', true),
+      release('v0.8.1', '2027-01-04T12:00:00Z', null),
+      release('v0.8.0', '2027-01-03T12:00:00Z', 'Nouvelle icône.\r\n\r\n- **Son :** réglable\r\n\r\n**Installation :** télécharge `x.exe`'),
+      release('v0.7.0', '2026-12-30T12:00:00Z', 'Ancien'),
+    ],
+  );
+  assert.deepEqual(news, [
+    { title: 'Launcher 0.8.1', date: '2027-01-04', items: [], summary: 'Launcher 0.8.1' },
+    { title: 'Launcher 0.8.0', date: '2027-01-03', items: [{ text: 'Nouvelle icône.' }, { text: 'Son : réglable' }], summary: 'Nouvelle icône.' },
+    { title: 'Modpack', date: '2027-01-02', items: [{ text: 'Ajout de JEI' }, { text: 'Corrige un plantage' }], summary: 'Ajout de JEI' },
+  ]);
+});
+
+test('sans réseau, les dernières nouveautés connues restent affichées', async (t) => {
+  const { fetchNews } = require('../src/core/news');
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'astralite-'));
+  t.after(() => fsp.rm(dir, { recursive: true, force: true }));
+  t.mock.method(console, 'error', () => {});
+  const github = t.mock.method(globalThis, 'fetch', async (url) => Response.json(url.includes('pack.json')
+    ? [{ commit: { message: 'Pack : test', committer: { date: '2027-01-02T12:00:00Z' } } }] : []));
+  const news = await fetchNews('a/b', dir);
+  assert.equal(news[0].summary, 'Test');
+  github.mock.mockImplementation(async () => new Response('', { status: 403 }));
+  assert.deepEqual(await fetchNews('a/b', dir), news);
+  assert.deepEqual(await fetchNews('a/b', path.join(dir, 'vide')), []);
+});
+
 test('chaque photo des actualités est bien livrée avec le pack', () => {
   const pack = path.join(__dirname, '..', 'pack');
   const news = JSON.parse(fs.readFileSync(path.join(pack, 'news.json'), 'utf8'));
