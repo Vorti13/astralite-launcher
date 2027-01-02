@@ -51,7 +51,7 @@ Pour une annonce avec des photos, ajoute un article dans `pack/news.json` : il s
 2. Lance `npm run dist`.
 3. Crée une *release* GitHub nommée `v` suivi de la version, avec une note qui dit ce qui change (elle s'affiche dans « Nouveautés »), et le `.exe`, le `.blockmap` et `latest.yml` du dossier `dist/`.
 
-Les launchers déjà installés se mettront à jour seuls à leur ouverture. Un launcher resté ouvert affiche « Mettre à jour » à la place de « Jouer ». L'installateur n'étant pas signé, Windows affiche un avertissement au premier lancement.
+Chez les joueurs, « Jouer » devient « Mettre à jour » en quelques minutes, ou dès qu'ils ferment le jeu. Rien ne s'installe avant leur clic ; le launcher se rouvre ensuite tout seul. L'installateur n'étant pas signé, Windows affiche un avertissement au premier lancement.
 
 ## Commandes
 
