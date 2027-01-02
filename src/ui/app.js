@@ -176,9 +176,13 @@ $('logout').addEventListener('click', guard(async () => {
   renderPlay();
 }));
 
-$('play').addEventListener('click', guard(async () => {
+const offerLauncher = (version) => notify(`La mise à jour ${version} du launcher n'a pas abouti. Tu peux jouer quand même.`, { label: 'Réessayer', run: () => start(true) });
+
+/** « Jouer », ou « Mettre à jour » quand il y a du nouveau. */
+const start = guard(async (retry = false) => {
+  if (preparing || state.playing) return;
   $('notice').hidden = true;
-  updating = hasUpdate();
+  updating = retry || hasUpdate();
   if (state.direct && !state.account && !updating) {
     await login();
     if (!state.account) return;
@@ -189,9 +193,9 @@ $('play').addEventListener('click', guard(async () => {
   // Le panneau n'apparaît que si la préparation dure : un jeu déjà à jour ne fait pas clignoter la fenêtre.
   const waiting = setTimeout(() => showLoading(), 1200);
   try {
-    if (state.launcherUpdate) {
-      Object.assign(loading, { title: `Mise à jour ${state.launcherUpdate}`, step: 'Installation, le launcher va redémarrer', fraction: 1 });
-      return await launcher.installUpdate();
+    if (updating) {
+      const { failed } = await launcher.update(state.variant, retry);
+      return failed ? offerLauncher(failed) : notify('Mise à jour installée. Tu peux jouer.');
     }
     const { updated } = await launcher.play(state.variant);
     if (updated) notify('Mise à jour installée. Tu peux jouer.');
@@ -203,9 +207,10 @@ $('play').addEventListener('click', guard(async () => {
     state = await launcher.state(); // la session a pu expirer pendant la préparation
     renderPlay();
   }
-}));
+});
+$('play').addEventListener('click', () => start());
 
-// Panneau de téléchargement, commun à l'installation du jeu et à la mise à jour du launcher.
+// Panneau de téléchargement, commun à la préparation du jeu et aux mises à jour.
 const loading = { title: 'Préparation du jeu', step: '', fraction: 0, done: 0, total: 0 };
 let sample; // début de l'étape en cours, pour estimer le temps restant
 
@@ -287,22 +292,7 @@ launcher.on('game', ({ playing, crashed }) => {
   }
 });
 
-launcher.on('update', guard(async ({ phase, version, fraction, done, total }) => {
-  const offer = () => notify(`La version ${version} du launcher est prête.`, { label: 'Redémarrer et installer', run: guard(() => launcher.installUpdate()) });
-  if (phase === 'ready') return offer();
-  if (preparing) return;
-  if (phase === 'error') {
-    if ($('loading').hidden) return;
-    await hideLoading();
-    return notify("La mise à jour n'a pas abouti. Elle sera réessayée au prochain démarrage.");
-  }
-  Object.assign(loading, phase === 'install'
-    ? { step: 'Installation, le launcher va redémarrer', fraction: 1, done: 0, total: 0 }
-    : { step: 'Téléchargement de la nouvelle version', fraction, done, total });
-  loading.title = `Mise à jour ${version}`;
-  showLoading();
-  renderLoading();
-}));
+launcher.on('update', ({ version }) => offerLauncher(version));
 
 guard(async () => {
   state = await launcher.state();
