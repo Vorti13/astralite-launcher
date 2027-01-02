@@ -397,10 +397,10 @@
    "server": true
   },
   {
-   "path": "mods/astralite-scoreboard-1.20.1-1.0.1.jar",
-   "src": "files/commun/mods/astralite-scoreboard-1.20.1-1.0.1.jar",
-   "sha1": "b682c33bb7edd9f20bf73fd88697f55a14d20e8a",
-   "size": 511573,
+   "path": "mods/astralite-scoreboard-1.20.1-1.1.0.jar",
+   "src": "files/commun/mods/astralite-scoreboard-1.20.1-1.1.0.jar",
+   "sha1": "d317a69e52a0cc5a7a87c180cdf220329929cc2c",
+   "size": 514563,
    "policy": "sync",
    "variants": [
     "detaillee",
