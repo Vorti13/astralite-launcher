@@ -50,6 +50,18 @@ async function readState(gameDir) {
   }
 }
 
+/**
+ * Dit si le pack a changé depuis la dernière installation de cette version. Une version jamais installée n'est pas « à mettre à jour ».
+ * On compare les listes, pas le disque : le jeu réécrit certaines configs, et Jouer les remet en place tout seul.
+ */
+async function needsUpdate({ pack, variant, gameDir }) {
+  const { files } = await readState(gameDir);
+  if (!Object.keys(files).length) return false;
+  const wanted = new Map(pack.files.filter((f) => f.variants.includes(variant)).map((f) => [f.path, f]));
+  const changed = ([name, file]) => !files[name] || (file.policy !== 'once' && files[name].sha1 !== file.sha1);
+  return [...wanted].some(changed) || Object.entries(files).some(([name, entry]) => !entry.once && !wanted.has(name));
+}
+
 /** Place dans le cache le contenu d'un fichier du pack et renvoie son chemin. */
 async function obtain(file, { baseUrl, bundledDir, cacheDir }, onBytes) {
   const cached = path.join(cacheDir, 'files', file.sha1);
@@ -133,4 +145,4 @@ async function syncPack({ pack, variant, gameDir, sources, onProgress = () => {}
   return { installed: ready.length, removed };
 }
 
-module.exports = { loadPack, syncPack, obtain, safeJoin, checkPack };
+module.exports = { loadPack, syncPack, needsUpdate, obtain, safeJoin, checkPack };
