@@ -12,7 +12,7 @@ const { ping } = require('./core/ping');
 const { fetchJson } = require('./core/download');
 const { fetchSkin } = require('./core/skin');
 const { fetchNews } = require('./core/news');
-const { loadPack, syncPack } = require('./core/pack');
+const { loadPack, syncPack, needsUpdate } = require('./core/pack');
 const { installForge } = require('./core/game');
 
 const root = process.env.ASTRALITE_HOME || path.join(app.getPath('appData'), '.astralite');
@@ -31,6 +31,8 @@ const settingsFile = path.join(root, 'reglages.json');
 const totalRamGb = Math.round(os.totalmem() / 2 ** 30);
 const maxRamGb = Math.max(4, totalRamGb - 4);
 
+const CHECK_EVERY = 5 * 60 * 1000; // GitHub garde de toute façon pack.json cinq minutes en mémoire
+
 let window;
 let pack;
 let settings = { variant: null, ramGb: {} };
@@ -42,6 +44,7 @@ let session = null;
 let skin = null; // image du skin, en data URL
 let loginAbort = null;
 let game = null;
+let launcherUpdate = null; // version du launcher téléchargée, à installer par « Mettre à jour »
 
 const send = (channel, data) => {
   if (window && !window.isDestroyed()) window.webContents.send(channel, data);
@@ -119,12 +122,16 @@ async function currentSession() {
 
 const ramFor = (variant) => Math.min(settings.ramGb[variant.id] ?? variant.ramGb, maxRamGb);
 
-function publicState() {
+const gameDirOf = (variant) => path.join(root, 'instances', variant.id);
+const outdated = (variant) => needsUpdate({ pack, variant: variant.id, gameDir: gameDirOf(variant) });
+
+async function publicState() {
   return {
     version: app.getVersion(),
     server: pack.server,
     minecraft: pack.minecraft,
-    variants: pack.variants.map((v) => ({ ...v, ramGb: ramFor(v), defaultRamGb: v.ramGb })),
+    variants: await Promise.all(pack.variants.map(async (v) => ({ ...v, ramGb: ramFor(v), defaultRamGb: v.ramGb, outdated: await outdated(v) }))),
+    launcherUpdate,
     variant: pack.variants.some((v) => v.id === settings.variant) ? settings.variant : pack.variants[0].id,
     maxRamGb,
     totalRamGb,
@@ -148,12 +155,20 @@ async function refreshPack() {
   if (sources.baseUrl && source !== 'en ligne') send('outdated');
 }
 
+/** Cherche un nouveau pack pendant que le launcher reste ouvert, pour que le bouton change tout seul. */
+async function lookForPack() {
+  if (busy) return;
+  const { pack: latest, source } = await loadPack(sources);
+  if (busy || source !== 'en ligne') return;
+  pack = latest;
+  send('updates');
+}
+
 async function playDirect(variantId, report) {
   report('Connexion au compte', 0);
   const player = await currentSession();
-  await refreshPack();
   const variant = findVariant(variantId);
-  const gameDir = path.join(root, 'instances', variant.id);
+  const gameDir = gameDirOf(variant);
   const files = await installGame(root, minecraftDir, pack, report);
   await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f, done, total) => report('Téléchargement des mods', 0.6 + 0.38 * f, done, total) });
   await official.saveServer(gameDir, pack.server);
@@ -167,11 +182,13 @@ async function playDirect(variantId, report) {
     onExit: (code) => {
       game = null;
       send('game', { playing: false, crashed: code !== 0 });
+      lookForPack().catch(() => {});
     },
   });
   send('game', { playing: true });
 }
 
+/** Lance le jeu ou, si le pack a changé, installe seulement la mise à jour. Renvoie ce qui a été fait. */
 async function play(variantId) {
   if (busy) throw new Error('Une préparation est déjà en cours.');
   if (game) throw new Error('Minecraft est déjà ouvert.');
@@ -179,19 +196,28 @@ async function play(variantId) {
   played = true;
   const report = (label, fraction, done, total) => send('progress', { label, fraction, done, total });
   try {
-    if (direct) return await playDirect(variantId, report);
+    report('Recherche de mises à jour', 0);
+    await refreshPack();
+    const variant = findVariant(variantId);
+    const gameDir = gameDirOf(variant);
+    if (await outdated(variant)) {
+      await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f, done, total) => report('Téléchargement des mods', f, done, total) });
+      return { updated: true };
+    }
+    if (direct) {
+      await playDirect(variantId, report);
+      return { updated: false };
+    }
     report('Recherche du launcher officiel', 0);
     const launcher = await official.findLauncher();
     if (!launcher) throw new Error("Installe d'abord le launcher officiel de Minecraft, depuis minecraft.net.");
-    await refreshPack();
-    const variant = findVariant(variantId);
-    const gameDir = path.join(root, 'instances', variant.id);
     const versionId = await installForge(root, minecraftDir, pack, report);
     await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f, done, total) => report('Téléchargement des mods', 0.4 + 0.58 * f, done, total) });
     await official.saveServer(gameDir, pack.server);
     report('Création du profil', 0.99);
     await official.saveProfile({ minecraftDir, gameDir, versionId, ramGb: ramFor(variant), label: variant.name, icon: await profileIcon() });
     await official.openLauncher(launcher);
+    return { updated: false };
   } catch (error) {
     if (['EBUSY', 'EPERM'].includes(error.code)) throw new Error("Un fichier du jeu est utilisé. Ferme Minecraft, puis réessaie.");
     throw error;
@@ -308,7 +334,12 @@ function checkForUpdates() {
     if (automatic()) send('update', { phase: 'download', version, fraction: p.percent / 100, done: p.transferred, total: p.total });
   });
   autoUpdater.on('update-downloaded', async () => {
-    if (!automatic()) return send('update', { phase: 'ready', version });
+    if (!automatic()) {
+      // Après un échec, on propose seulement : un launcher impossible à mettre à jour ne doit pas empêcher de jouer.
+      if (settings.updateTried === version) return send('update', { phase: 'ready', version });
+      launcherUpdate = version;
+      return send('updates');
+    }
     send('update', { phase: 'install', version });
     settings.updateTried = version;
     await saveSettings().catch(() => {});
@@ -317,10 +348,18 @@ function checkForUpdates() {
   autoUpdater.on('error', (error) => {
     console.error('mise à jour', error.message);
     send('update', { phase: 'error', version });
+    version = undefined; // la prochaine recherche réessaiera
   });
   autoUpdater.checkForUpdates().catch(() => {});
-  ipcMain.handle('installUpdate', () => {
-    autoUpdater.quitAndInstall();
+  setInterval(() => {
+    if (version) return;
+    played = true; // le launcher est ouvert depuis un moment : plus de redémarrage sans demander
+    autoUpdater.checkForUpdates().catch(() => {});
+  }, CHECK_EVERY);
+  ipcMain.handle('installUpdate', async () => {
+    settings.updateTried = version;
+    await saveSettings().catch(() => {});
+    autoUpdater.quitAndInstall(true, true);
     return {};
   });
 }
@@ -359,6 +398,7 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     window.webContents.once('did-finish-load', refreshSkin);
     checkForUpdates();
+    setInterval(() => lookForPack().catch(() => {}), CHECK_EVERY);
   });
   app.on('window-all-closed', () => app.quit());
 }
