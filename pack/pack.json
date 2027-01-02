@@ -930,10 +930,10 @@
    "server": true
   },
   {
-   "path": "mods/mikasrevs_phone-1.3.11-volty2.jar",
-   "src": "files/commun/mods/mikasrevs_phone-1.3.11-volty2.jar",
-   "sha1": "ac89c80db2ae8510ec823fe0d49f789ab51ad5c4",
-   "size": 2483262,
+   "path": "mods/mikasrevs_phone-1.3.11-volty3.jar",
+   "src": "files/commun/mods/mikasrevs_phone-1.3.11-volty3.jar",
+   "sha1": "0083aec3140bc027db7c1e23e899444c750e8d6e",
+   "size": 3129926,
    "policy": "sync",
    "variants": [
     "detaillee",
