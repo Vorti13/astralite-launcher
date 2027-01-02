@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 let state;
 let preparing = false;
+let updating = false; // la préparation en cours est une mise à jour, sans lancement
 
 function notify(text, action) {
   $('notice-text').textContent = text;
@@ -22,6 +23,7 @@ const guard = (task) => async (...args) => {
 };
 
 const selected = () => state.variants.find((v) => v.id === state.variant);
+const hasUpdate = () => Boolean(state.launcherUpdate || selected().outdated);
 
 function renderVariants() {
   document.querySelectorAll('.variant').forEach((node) => node.remove());
@@ -33,6 +35,7 @@ function renderVariants() {
     input.addEventListener('change', guard(async () => {
       state.variant = variant.id;
       renderRam();
+      renderPlay();
       await launcher.selectVariant(variant.id);
     }));
     const name = Object.assign(document.createElement('strong'), { textContent: variant.name });
@@ -61,7 +64,7 @@ function fillSlider(slider) {
 
 function renderPlay() {
   $('play').disabled = preparing || state.playing;
-  $('play').textContent = preparing ? 'Préparation…' : state.playing ? 'Jeu en cours' : 'Jouer';
+  $('play').textContent = preparing ? (updating ? 'Mise à jour…' : 'Préparation…') : state.playing ? 'Jeu en cours' : hasUpdate() ? 'Mettre à jour' : 'Jouer';
   renderAccount();
   $('ram').disabled = preparing;
   document.querySelectorAll('.variant input').forEach((input) => (input.disabled = preparing));
@@ -175,21 +178,28 @@ $('logout').addEventListener('click', guard(async () => {
 
 $('play').addEventListener('click', guard(async () => {
   $('notice').hidden = true;
-  if (state.direct && !state.account) {
+  updating = hasUpdate();
+  if (state.direct && !state.account && !updating) {
     await login();
     if (!state.account) return;
   }
   preparing = true;
   renderPlay();
+  if (updating) loading.title = 'Mise à jour';
   // Le panneau n'apparaît que si la préparation dure : un jeu déjà à jour ne fait pas clignoter la fenêtre.
   const waiting = setTimeout(() => showLoading(), 1200);
   try {
-    await launcher.play(state.variant);
-    if (!state.direct) notify("Le launcher officiel s'ouvre. Choisis le profil « Astralite » à côté du bouton Jouer, puis lance le jeu.");
+    if (state.launcherUpdate) {
+      Object.assign(loading, { title: `Mise à jour ${state.launcherUpdate}`, step: 'Installation, le launcher va redémarrer', fraction: 1 });
+      return await launcher.installUpdate();
+    }
+    const { updated } = await launcher.play(state.variant);
+    if (updated) notify('Mise à jour installée. Tu peux jouer.');
+    else if (!state.direct) notify("Le launcher officiel s'ouvre. Choisis le profil « Astralite » à côté du bouton Jouer, puis lance le jeu.");
   } finally {
     clearTimeout(waiting);
     await hideLoading();
-    preparing = false;
+    preparing = updating = false;
     state = await launcher.state(); // la session a pu expirer pendant la préparation
     renderPlay();
   }
@@ -245,6 +255,15 @@ launcher.on('progress', ({ label, fraction, done, total }) => {
 });
 
 launcher.on('outdated', () => notify("Impossible de vérifier les mises à jour des mods : le launcher n'arrive pas à joindre GitHub. Le serveur pourrait refuser ta connexion."));
+
+launcher.on('updates', async () => {
+  const { variants, launcherUpdate } = await launcher.state();
+  if (!state || preparing) return;
+  state.launcherUpdate = launcherUpdate;
+  for (const variant of state.variants) variant.outdated = variants.find((v) => v.id === variant.id)?.outdated;
+  renderPlay();
+  renderNews();
+});
 
 launcher.on('login-code', ({ code }) => {
   $('login-code').textContent = code;
