@@ -7,7 +7,7 @@ const os = require('node:os');
 const net = require('node:net');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { syncPack, safeJoin, checkPack } = require('../src/core/pack');
+const { syncPack, needsUpdate, safeJoin, checkPack } = require('../src/core/pack');
 const { ping, packet, varint, readVarint, splitAddress } = require('../src/core/ping');
 const { saveProfile, addServer } = require('../src/core/official');
 
@@ -36,6 +36,25 @@ test('un mod retiré du pack est supprimé, un fichier du joueur reste', async (
   const result = await t.sync([t.file('mods/un.jar', '1')]);
   assert.deepEqual(result, { installed: 0, removed: 1 });
   assert.ok(t.exists('mods/un.jar') && t.exists('mods/perso.jar') && !t.exists('mods/deux.jar'));
+});
+
+test('une mise à jour est signalée seulement quand le pack a changé', async () => {
+  const t = setup();
+  const needs = (files) => needsUpdate({ pack: { files }, variant: 'a', gameDir: t.gameDir });
+  const v1 = [t.file('mods/un.jar', 'v1'), t.file('config/a.toml', 'x'), t.file('options.txt', 'défaut', { policy: 'once' })];
+  assert.equal(await needs(v1), false, 'jamais installé');
+  await t.sync(v1);
+  fs.writeFileSync(path.join(t.gameDir, 'config/a.toml'), 'réécrit par le jeu');
+  fs.writeFileSync(path.join(t.gameDir, 'options.txt'), 'perso');
+  assert.equal(await needs(v1), false, 'même pack');
+  assert.equal(await needs([...v1, t.file('mods/autre.jar', 'z', { variants: ['b'] })]), false, 'autre version');
+  assert.equal(await needs([...v1.slice(0, 2), t.file('options.txt', 'nouveau défaut', { policy: 'once' })]), false, 'réglage du joueur');
+  assert.equal(await needs([...v1, t.file('mods/deux.jar', '2')]), true, 'mod ajouté');
+  assert.equal(await needs(v1.slice(1)), true, 'mod retiré');
+  const v2 = [t.file('mods/un.jar', 'v2'), ...v1.slice(1)];
+  assert.equal(await needs(v2), true, 'mod changé');
+  await t.sync(v2);
+  assert.equal(await needs(v2), false, 'à jour');
 });
 
 test('un fichier abîmé ou mis à jour est remplacé', async () => {
