@@ -1,7 +1,7 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
 
-const CALLS = ['state', 'selectVariant', 'setRam', 'play', 'ping', 'news', 'openFolder', 'installUpdate', 'compact', 'login', 'cancelLogin', 'logout'];
+const CALLS = ['state', 'selectVariant', 'setRam', 'play', 'ping', 'news', 'openFolder', 'update', 'compact', 'login', 'cancelLogin', 'logout'];
 const EVENTS = ['progress', 'update', 'login-code', 'game', 'outdated', 'updates', 'account'];
 
 const api = {

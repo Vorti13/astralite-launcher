@@ -31,20 +31,21 @@ const settingsFile = path.join(root, 'reglages.json');
 const totalRamGb = Math.round(os.totalmem() / 2 ** 30);
 const maxRamGb = Math.max(4, totalRamGb - 4);
 
-const CHECK_EVERY = 5 * 60 * 1000; // GitHub garde de toute façon pack.json cinq minutes en mémoire
+const CHECK_PACK = 60 * 1000; // GitHub garde en plus pack.json jusqu'à cinq minutes en mémoire
+const CHECK_LAUNCHER = 5 * 60 * 1000;
 
 let window;
 let pack;
 let settings = { variant: null, ramGb: {} };
 let busy = false;
-let played = false; // « Jouer » a servi depuis l'ouverture : on ne redémarre plus sans demander
 let normalBounds = null;
 let account = null; // { name, uuid, refreshToken }
 let session = null;
 let skin = null; // image du skin, en data URL
 let loginAbort = null;
 let game = null;
-let launcherUpdate = null; // version du launcher téléchargée, à installer par « Mettre à jour »
+let launcherUpdate = null; // nouvelle version du launcher, à installer par « Mettre à jour »
+let updater = null; // { look, install }, absent hors de l'application fabriquée
 
 const send = (channel, data) => {
   if (window && !window.isDestroyed()) window.webContents.send(channel, data);
@@ -159,9 +160,15 @@ async function refreshPack() {
 async function lookForPack() {
   if (busy) return;
   const { pack: latest, source } = await loadPack(sources);
-  if (busy || source !== 'en ligne') return;
+  if (busy || source !== 'en ligne' || JSON.stringify(latest) === JSON.stringify(pack)) return;
   pack = latest;
   send('updates');
+}
+
+/** À la fermeture du jeu : le bouton change sans attendre la prochaine recherche. */
+function lookForUpdates() {
+  lookForPack().catch(() => {});
+  updater?.look();
 }
 
 async function playDirect(variantId, report) {
@@ -182,42 +189,25 @@ async function playDirect(variantId, report) {
     onExit: (code) => {
       game = null;
       send('game', { playing: false, crashed: code !== 0 });
-      lookForPack().catch(() => {});
+      lookForUpdates();
     },
   });
   send('game', { playing: true });
 }
 
-/** Lance le jeu ou, si le pack a changé, installe seulement la mise à jour. Renvoie ce qui a été fait. */
-async function play(variantId) {
+const syncMods = (variant, report) =>
+  syncPack({ pack, variant: variant.id, gameDir: gameDirOf(variant), sources, onProgress: (f, done, total) => report('Téléchargement des mods', f, done, total) });
+
+/** Une seule préparation à la fois, jamais pendant que le jeu est ouvert. */
+async function prepare(task) {
   if (busy) throw new Error('Une préparation est déjà en cours.');
   if (game) throw new Error('Minecraft est déjà ouvert.');
   busy = true;
-  played = true;
   const report = (label, fraction, done, total) => send('progress', { label, fraction, done, total });
   try {
     report('Recherche de mises à jour', 0);
     await refreshPack();
-    const variant = findVariant(variantId);
-    const gameDir = gameDirOf(variant);
-    if (await outdated(variant)) {
-      await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f, done, total) => report('Téléchargement des mods', f, done, total) });
-      return { updated: true };
-    }
-    if (direct) {
-      await playDirect(variantId, report);
-      return { updated: false };
-    }
-    report('Recherche du launcher officiel', 0);
-    const launcher = await official.findLauncher();
-    if (!launcher) throw new Error("Installe d'abord le launcher officiel de Minecraft, depuis minecraft.net.");
-    const versionId = await installForge(root, minecraftDir, pack, report);
-    await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f, done, total) => report('Téléchargement des mods', 0.4 + 0.58 * f, done, total) });
-    await official.saveServer(gameDir, pack.server);
-    report('Création du profil', 0.99);
-    await official.saveProfile({ minecraftDir, gameDir, versionId, ramGb: ramFor(variant), label: variant.name, icon: await profileIcon() });
-    await official.openLauncher(launcher);
-    return { updated: false };
+    return await task(report);
   } catch (error) {
     if (['EBUSY', 'EPERM'].includes(error.code)) throw new Error("Un fichier du jeu est utilisé. Ferme Minecraft, puis réessaie.");
     throw error;
@@ -225,6 +215,38 @@ async function play(variantId) {
     busy = false;
   }
 }
+
+/** « Mettre à jour » : les mods, puis le launcher, qui se rouvre tout seul. Ne lance jamais le jeu. */
+const update = (variantId, retry) => prepare(async (report) => {
+  const variant = findVariant(variantId);
+  if (await outdated(variant)) await syncMods(variant, report);
+  if (!updater || !(launcherUpdate || retry)) return {};
+  return updater.install(report);
+});
+
+/** Lance le jeu ou, si le pack a changé, installe seulement la mise à jour. Renvoie ce qui a été fait. */
+const play = (variantId) => prepare(async (report) => {
+  const variant = findVariant(variantId);
+  const gameDir = gameDirOf(variant);
+  if (await outdated(variant)) {
+    await syncMods(variant, report);
+    return { updated: true };
+  }
+  if (direct) {
+    await playDirect(variantId, report);
+    return { updated: false };
+  }
+  report('Recherche du launcher officiel', 0);
+  const launcher = await official.findLauncher();
+  if (!launcher) throw new Error("Installe d'abord le launcher officiel de Minecraft, depuis minecraft.net.");
+  const versionId = await installForge(root, minecraftDir, pack, report);
+  await syncPack({ pack, variant: variant.id, gameDir, sources, onProgress: (f, done, total) => report('Téléchargement des mods', 0.4 + 0.58 * f, done, total) });
+  await official.saveServer(gameDir, pack.server);
+  report('Création du profil', 0.99);
+  await official.saveProfile({ minecraftDir, gameDir, versionId, ramGb: ramFor(variant), label: variant.name, icon: await profileIcon() });
+  await official.openLauncher(launcher);
+  return { updated: false };
+});
 
 async function profileIcon() {
   const image = await fsp.readFile(path.join(__dirname, 'ui', 'profil.png'));
@@ -265,7 +287,6 @@ const handlers = {
   },
   login: async () => {
     if (!direct) throw new Error("La connexion n'est pas activée dans cette version.");
-    played = true; // pas de redémarrage automatique au milieu d'une connexion
     loginAbort?.abort();
     const abort = (loginAbort = new AbortController());
     const login = await auth.startLogin(config.microsoftClientId);
@@ -287,6 +308,7 @@ const handlers = {
     return publicState();
   },
   play,
+  update,
   ping: async () => (pack.server.address ? ping(pack.server.address) : null),
   news: async () => {
     // Les photos sont à côté de news.json, en ligne comme dans le launcher.
@@ -320,48 +342,52 @@ for (const [name, handler] of Object.entries(handlers)) {
   });
 }
 
-function checkForUpdates() {
+/** Signale une nouvelle version du launcher. Rien n'est téléchargé ni installé avant le clic sur « Mettre à jour ». */
+function watchLauncher() {
   if (!app.isPackaged || !config.githubRepo) return;
   const { autoUpdater } = require('electron-updater');
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
   let version;
-  // Une version dont l'installation automatique a déjà été tentée est seulement proposée, pour ne pas boucler.
-  const automatic = () => !played && settings.updateTried !== version;
-  autoUpdater.on('update-available', (info) => {
-    version = info.version;
-    if (automatic()) send('update', { phase: 'download', version, fraction: 0 });
-  });
-  autoUpdater.on('download-progress', (p) => {
-    if (automatic()) send('update', { phase: 'download', version, fraction: p.percent / 100, done: p.transferred, total: p.total });
-  });
-  autoUpdater.on('update-downloaded', async () => {
-    if (!automatic()) {
-      // Après un échec, on propose seulement : un launcher impossible à mettre à jour ne doit pas empêcher de jouer.
-      if (settings.updateTried === version) return send('update', { phase: 'ready', version });
-      launcherUpdate = version;
-      return send('updates');
-    }
-    send('update', { phase: 'install', version });
-    settings.updateTried = version;
-    await saveSettings().catch(() => {});
-    setTimeout(() => autoUpdater.quitAndInstall(true, true), 2000);
-  });
-  autoUpdater.on('error', (error) => {
+  // Après un échec, on propose seulement : un launcher impossible à mettre à jour ne doit pas empêcher de jouer.
+  const fail = (error) => {
     console.error('mise à jour', error.message);
-    send('update', { phase: 'error', version });
-    version = undefined; // la prochaine recherche réessaiera
+    launcherUpdate = null;
+    return { failed: version };
+  };
+  autoUpdater.on('error', (error) => console.error('mise à jour', error.message));
+  autoUpdater.on('update-available', (info) => {
+    if (version === info.version) return;
+    version = info.version;
+    if (settings.updateTried === version) return send('update', { version });
+    launcherUpdate = version;
+    send('updates');
   });
-  autoUpdater.checkForUpdates().catch(() => {});
-  setInterval(() => {
-    if (version) return;
-    played = true; // le launcher est ouvert depuis un moment : plus de redémarrage sans demander
-    autoUpdater.checkForUpdates().catch(() => {});
-  }, CHECK_EVERY);
-  ipcMain.handle('installUpdate', async () => {
-    settings.updateTried = version;
-    await saveSettings().catch(() => {});
-    autoUpdater.quitAndInstall(true, true);
-    return {};
-  });
+  updater = {
+    look: () => busy || autoUpdater.checkForUpdates().catch(() => {}),
+    install: async (report) => {
+      const progress = (p) => report('Téléchargement du launcher', p.percent / 100, p.transferred, p.total);
+      autoUpdater.on('download-progress', progress);
+      try {
+        report('Téléchargement du launcher', 0);
+        await autoUpdater.checkForUpdates(); // une version encore plus récente a pu sortir
+        await autoUpdater.downloadUpdate();
+        report('Installation, le launcher va se rouvrir', 1);
+        settings.updateTried = version;
+        await saveSettings().catch(() => {});
+        autoUpdater.quitAndInstall(true, true);
+        // Le launcher se ferme ici. S'il est encore ouvert après ce délai, l'installation n'a pas démarré.
+        await new Promise((resolve) => setTimeout(resolve, 20000));
+        return fail(new Error("l'installation n'a pas démarré"));
+      } catch (error) {
+        return fail(error);
+      } finally {
+        autoUpdater.off('download-progress', progress);
+      }
+    },
+  };
+  updater.look();
+  setInterval(updater.look, CHECK_LAUNCHER);
 }
 
 function createWindow() {
@@ -396,9 +422,11 @@ if (!app.requestSingleInstanceLock()) {
     await loadLocal();
     ({ pack } = await loadPack(sources));
     createWindow();
-    window.webContents.once('did-finish-load', refreshSkin);
-    checkForUpdates();
-    setInterval(() => lookForPack().catch(() => {}), CHECK_EVERY);
+    window.webContents.once('did-finish-load', () => {
+      refreshSkin();
+      watchLauncher();
+    });
+    setInterval(() => lookForPack().catch(() => {}), CHECK_PACK);
   });
   app.on('window-all-closed', () => app.quit());
 }
