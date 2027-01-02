@@ -31,7 +31,8 @@ Le dossier `serveur/` contient Java 17, Forge et les mods communs aux deux versi
 1. Modifie l'instance `ta mere` dans CurseForge.
 2. Un mod purement visuel doit être ajouté à `detailOnly` dans `tools/pack.config.json`. Un mod client utile aux deux versions va dans `clientOnly`. Tous les autres vont partout, serveur compris.
 3. Lance `npm run pack`, puis `npm run server` pour mettre à jour le serveur.
-4. Envoie le dossier `pack/` sur GitHub. Les joueurs reçoivent le changement au prochain clic sur Jouer.
+4. Envoie le dossier `pack/` sur GitHub. Chez les joueurs, « Jouer » devient « Mettre à jour » en cinq à dix minutes, même si le launcher est déjà ouvert. Ce bouton installe les mods sans lancer le jeu.
+5. Mets les mêmes mods sur le serveur **au même moment** : il refuse les joueurs dont les mods n'ont pas la même version que les siens, avec le message « Connexion refusée : mise à jour disponible ». Il compare la version écrite dans chaque mod : augmente-la à chaque changement. En cas de problème, mets `refuser_les_anciennes_versions = false` dans `config/astralite_moderation-common.toml` sur le serveur.
 
 ### Les nouveautés
 
@@ -50,7 +51,7 @@ Pour une annonce avec des photos, ajoute un article dans `pack/news.json` : il s
 2. Lance `npm run dist`.
 3. Crée une *release* GitHub nommée `v` suivi de la version, avec une note qui dit ce qui change (elle s'affiche dans « Nouveautés »), et le `.exe`, le `.blockmap` et `latest.yml` du dossier `dist/`.
 
-Les launchers déjà installés se mettront à jour seuls. L'installateur n'étant pas signé, Windows affiche un avertissement au premier lancement.
+Les launchers déjà installés se mettront à jour seuls à leur ouverture. Un launcher resté ouvert affiche « Mettre à jour » à la place de « Jouer ». L'installateur n'étant pas signé, Windows affiche un avertissement au premier lancement.
 
 ## Commandes
 
